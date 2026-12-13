@@ -6,7 +6,7 @@
   "strategy": "SMOTE",
   "threshold": 0.5,
   "used_predict_proba": true,
-  "train_time_sec": 0.1984,
+  "train_time_sec": 0.1966,
   "tuning_time_sec": null,
   "metrics": {
     "accuracy": 0.780696,

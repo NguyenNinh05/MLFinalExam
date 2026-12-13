@@ -6,8 +6,8 @@
   "strategy": "Original (RBF) + OOF Threshold",
   "threshold": 0.25,
   "used_predict_proba": true,
-  "train_time_sec": 1.8626,
-  "tuning_time_sec": 2.7533,
+  "train_time_sec": 1.8666,
+  "tuning_time_sec": 2.91,
   "metrics": {
     "accuracy": 0.763662,
     "precision": 0.541922,
@@ -26,7 +26,7 @@
     "model__C": 1.0,
     "model__gamma": 0.01,
     "model__kernel": "rbf",
-    "pure_margin_fit_time_sec": 0.2967
+    "pure_margin_fit_time_sec": 0.2961
   },
   "figures": {
     "confusion_matrix": "results/figures/duc_svm/svm_level3_tuned_cm.png",

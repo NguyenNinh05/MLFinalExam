@@ -10,7 +10,7 @@
 \newcommand{\ReportSubtitle}{Leak-Free Pipeline, Imbalanced Data Handling, Model Comparison, and SHAP Explainability}
 \newcommand{\ReportSpecialization}{IBM Telco Customer Churn Benchmark Study}
 
-\newcommand{\CourseClass}{E23TTNT02-B} % Update if needed
+\newcommand{\CourseClass}{E23TTNT02-B}
 \newcommand{\GroupNumber}{07}
 \newcommand{\LecturerName}{Nguyễn Xuân Đức}
 \newcommand{\ReportLocationDate}{Hanoi, December 2026}
@@ -223,13 +223,18 @@
 
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
-Customer churn erodes recurring revenue in mature telecommunications markets where subscriber acquisition costs five to seven times more than retention. This report presents a reproducible (\texttt{RANDOM\_STATE = 42}), zero-leakage machine learning system developed by Group~07 on the IBM Telco Customer Churn benchmark ($n = 7{,}043$, 21 attributes, 26.54\% churn). All preprocessing, in-fold resampling (\texttt{imblearn.pipeline.Pipeline}), hyperparameter search (\texttt{scoring='average\_precision'}), and Out-of-Fold (OOF) threshold tuning are strictly isolated inside a frozen 80/20 stratified split ($5{,}634$ train / $1{,}409$ test). Across 16 controlled experiments spanning Logistic Regression, Random Forest, SVM, and XGBoost, a 1-SE parsimony rule prevents noisy synthetic resampling from degrading probability calibration, yielding a tuned \textbf{XGBoost} model ($\tau_{\text{F1}} = 0.365$) that leads overall (\textbf{F1 = 0.6329}, \textbf{ROC-AUC = 0.8465}, \textbf{PR-AUC = 0.6646}, \textbf{Brier = 0.1353}, \textbf{ECE = 0.0148}), paired with 2,000-resample Bootstrap confidence intervals. Combining full-rank Odds Ratios (\texttt{drop='first'} with VIF collinearity auditing) and calibrated TreeSHAP explanations identifies contract type, early tenure, fiber-optic plans, and electronic-check billing as dominant drivers, while OOF cost-optimal thresholding ($p^* = c / (r \cdot \text{LTV})$) outperforms naive universal targeting by up to \textbf{+\$7,610} on the 1,409-customer Test cohort.
+Customer churn erodes recurring revenue in mature telecommunications markets where subscriber acquisition costs five to seven times more than retention. This report presents a reproducible (\texttt{RANDOM\_STATE = 42}), zero-leakage machine learning system developed by Group~07 on the IBM Telco Customer Churn benchmark ($n = 7{,}043$, 21 attributes, 26.54\% churn). All preprocessing, in-fold resampling (\texttt{imblearn.pipeline.Pipeline}), hyperparameter search (\texttt{scoring='average\_precision'}), and Out-of-Fold (OOF) threshold tuning are strictly isolated inside a frozen 80/20 stratified split ($5{,}634$ train / $1{,}409$ test). Across 16 controlled experiments spanning Logistic Regression, Random Forest, SVM, and XGBoost, a 1-SE parsimony rule (\texttt{ddof=1}) prevents noisy synthetic resampling from degrading probability calibration, yielding a tuned \textbf{XGBoost} model ($\tau_{\text{F1}} = 0.365$) that leads overall (\textbf{F1 = 0.6329}, \textbf{ROC-AUC = 0.8465}, \textbf{PR-AUC = 0.6646}, \textbf{Brier = 0.1353}, \textbf{ECE = 0.0148}), paired with 2,000-resample Bootstrap confidence intervals. Combining \texttt{lbfgs} full-rank $L_2$-regularized Odds Ratios (\texttt{drop='first'} with VIF collinearity auditing) and calibrated TreeSHAP explanations identifies contract type, early tenure, fiber-optic plans, and electronic-check billing as dominant drivers, while OOF cost-optimal thresholding ($p^* = c / (r \cdot \text{LTV})$) outperforms naive universal targeting by up to \textbf{+\$7,610} on the 1,409-customer Test cohort.
 
+\clearpage
 \tableofcontents
 
 \clearpage
+\phantomsection
+\addcontentsline{toc}{section}{List of Figures}
 \listoffigures
-\vspace{0.8cm}
+\vspace{-0.2cm}
+\phantomsection
+\addcontentsline{toc}{section}{List of Tables}
 \listoftables
 
 % ==============================================================================
@@ -248,7 +253,7 @@ Customer churn erodes recurring revenue in mature telecommunications markets whe
 \input{sections/04_explainability_business}
 
 \clearpage
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \addcontentsline{toc}{section}{References}
 \bibitem{ibm_telco} IBM Sample Data Sets, ``Telco Customer Churn Dataset,'' IBM Cognos Analytics / IBM Cloud Pak for Data Benchmark Repository.
 \bibitem{reichheld1990} F.~F. Reichheld and W.~E. Sasser, ``Zero defections: Quality comes to services,'' \textit{Harvard Business Review}, vol.~68, no.~5, pp.~105--111, 1990.
@@ -259,6 +264,7 @@ Customer churn erodes recurring revenue in mature telecommunications markets whe
 \bibitem{chen2016} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc.\ 22nd ACM SIGKDD Int.\ Conf.\ Knowledge Discovery and Data Mining}, pp.~785--794, 2016.
 \bibitem{saito2015} T.~Saito and M.~Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \textit{PLoS ONE}, vol.~10, no.~3, p.~e0118432, 2015.
 \bibitem{lundberg2017} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, pp.~4765--4774, 2017.
+\bibitem{phipson2010} B.~Phipson and G.~K. Smyth, ``Permutation P-values should never be zero: Calculating exact P-values when permutations are randomly drawn,'' \textit{Statistical Applications in Genetics and Molecular Biology}, vol.~9, no.~1, art.~39, 2010.
 \end{thebibliography}
 
 \end{document}

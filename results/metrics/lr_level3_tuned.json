@@ -6,8 +6,8 @@
   "strategy": "Original + OOF Threshold",
   "threshold": 0.33,
   "used_predict_proba": true,
-  "train_time_sec": 0.0335,
-  "tuning_time_sec": 1.1518,
+  "train_time_sec": 0.0329,
+  "tuning_time_sec": 1.2678,
   "metrics": {
     "accuracy": 0.760823,
     "precision": 0.536926,

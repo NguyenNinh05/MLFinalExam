@@ -18,7 +18,7 @@ For Level~3 hyperparameter tuning, all four algorithms locked \texttt{scoring='a
 \subsection{Three-Level Experimental Results by Algorithm}
 
 \subsubsection{Random Forest (Đinh Tuấn Thành)}
-Random Forest progressed from an untuned baseline (\texttt{F1 = 0.5673}, \texttt{Recall = 0.5187}) through Level~2 imbalance tests, where \emph{Original} achieved the highest 5-fold CV \texttt{average\_precision} over \texttt{class\_weight='balanced'} and \texttt{SMOTE}. Randomized hyperparameter search (\texttt{n\_iter=25}, \texttt{tuning\_time = 12.52s}) selected regularized shallow trees (\texttt{n\_estimators=200}, \texttt{max\_depth=8}, \texttt{min\_samples\_split=15}, \texttt{min\_samples\_leaf=6}, \texttt{max\_features='sqrt'}), raising \texttt{ROC-AUC} to \textbf{0.8448} and \texttt{PR-AUC} to \textbf{0.6557}. Coupling this model with an OOF threshold of $\tau = 0.360$ increased Test Recall from \textbf{0.5187} to \textbf{0.7005} and Test F1-Score to \textbf{0.6260} (Figure~\ref{fig:rf_l3}). Figure~\ref{fig:rf_fi} highlights \texttt{tenure}, \texttt{Contract\_Month-to-month}, \texttt{TotalCharges}, \texttt{InternetService\_Fiber optic}, and \texttt{MonthlyCharges} as top impurity-reduction drivers.
+Random Forest progressed from an untuned baseline (\texttt{F1 = 0.5673}, \texttt{Recall = 0.5187}) through Level~2 imbalance tests, where \texttt{select\_strategy\_1se()} retained \emph{Original} over \texttt{class\_weight='balanced'} and \texttt{SMOTE}. Randomized hyperparameter search (\texttt{n\_iter=25}, \texttt{tuning\_time = 13.08s}) selected regularized shallow trees (\texttt{n\_estimators=200}, \texttt{max\_depth=8}, \texttt{min\_samples\_split=15}, \texttt{min\_samples\_leaf=6}, \texttt{max\_features='sqrt'}), raising \texttt{ROC-AUC} to \textbf{0.8448} and \texttt{PR-AUC} to \textbf{0.6557}. Coupling this model with an OOF threshold of $\tau = 0.360$ increased Test Recall from \textbf{0.5187} to \textbf{0.7005} and Test F1-Score to \textbf{0.6260} (Figure~\ref{fig:rf_l3}). Figure~\ref{fig:rf_fi} ranks the Top 5 Gini Mean Decrease in Impurity (MDI) features as \texttt{tenure} ($0.1671$), \texttt{Contract\_Month-to-month} ($0.1620$), \texttt{TotalCharges} ($0.1283$), \texttt{MonthlyCharges} ($0.0971$), and \texttt{InternetService\_Fiber optic} ($0.0950$). However, Permutation Importance on Test PR-AUC (\texttt{rf\_permutation\_importance.csv}, $15$ repeats) ranks \texttt{InternetService} second ($0.0815 \pm 0.0140$, behind \texttt{tenure} at $0.0844 \pm 0.0127$) while \texttt{MonthlyCharges} drops to fifth ($0.0084 \pm 0.0118$), confirming classic Gini MDI high-cardinality bias on continuous billing values~\cite{breiman2001}.
 
 \begin{figure}[htbp]
 \centering
@@ -43,7 +43,7 @@ Random Forest progressed from an untuned baseline (\texttt{F1 = 0.5673}, \texttt
 \end{figure}
 
 \subsubsection{Support Vector Machine (Dương Anh Đức)}
-At Level~1, the default RBF SVM suffered severely from threshold bias under class imbalance, attaining \textbf{0.7935 Accuracy} but only \textbf{0.4572 Recall} (\textbf{0.5403 F1-Score}, \textbf{0.8002 ROC-AUC}). Introducing \texttt{class\_weight='balanced'} (Level~2a) boosted Recall to \textbf{0.6390} (\textbf{F1 = 0.6120}), while in-fold \texttt{SMOTE} (Level~2b) pushed Recall to \textbf{0.7193} (\textbf{F1 = 0.6100}), as illustrated in Figure~\ref{fig:svm_imb}. In Level~3, \texttt{GridSearchCV} with \texttt{probability=False} over Linear and RBF kernels completed in \textbf{2.75s} and selected an RBF kernel (\texttt{C=1.0}, \texttt{gamma=0.01}) on the \emph{Original} data distribution. Pure margin optimization (\texttt{probability=False}) takes only \textbf{0.2967s}, whereas the logged \textbf{1.8626s} ($6.28\times$) final fit reflects scikit-learn's internal 5-fold Platt scaling (\texttt{probability=True}) required for calibrated OOF thresholding ($\tau = 0.250$, Figure~\ref{fig:svm_thr}), achieving \textbf{0.7086 Recall}, \textbf{0.6141 F1-Score}, \textbf{0.8306 ROC-AUC}, and \textbf{0.6275 PR-AUC} (Figure~\ref{fig:svm_l3}).
+At Level~1, the default RBF SVM suffered severely from threshold bias under class imbalance, attaining \textbf{0.7935 Accuracy} but only \textbf{0.4572 Recall} (\textbf{0.5403 F1-Score}, \textbf{0.8002 ROC-AUC}). Introducing \texttt{class\_weight='balanced'} (Level~2a) boosted Recall to \textbf{0.6390} (\textbf{F1 = 0.6120}), while in-fold \texttt{SMOTE} (Level~2b) pushed Recall to \textbf{0.7193} (\textbf{F1 = 0.6100}), as illustrated in Figure~\ref{fig:svm_imb}. In Level~3, \texttt{GridSearchCV} with \texttt{probability=False} over Linear and RBF kernels completed in \textbf{2.91s} and selected an RBF kernel (\texttt{C=1.0}, \texttt{gamma=0.01}) on the \emph{Original} data distribution. Pure margin optimization (\texttt{probability=False}) takes only \textbf{0.29s}, whereas the logged \textbf{1.8666s} final fit reflects scikit-learn's internal 5-fold Platt scaling (\texttt{probability=True}) required for calibrated OOF thresholding ($\tau = 0.250$, Figure~\ref{fig:svm_thr}), achieving \textbf{0.7086 Recall}, \textbf{0.6141 F1-Score}, \textbf{0.8306 ROC-AUC}, and \textbf{0.6275 PR-AUC} (Figure~\ref{fig:svm_l3}).
 
 \begin{figure}[htbp]
 \centering
@@ -78,7 +78,7 @@ At Level~1, the default RBF SVM suffered severely from threshold bias under clas
 \end{figure}
 
 \subsubsection{Logistic Regression (Phạm Lê An)}
-Logistic Regression proved remarkably competitive despite its linear hypothesis space. At Level~1 ($\tau = 0.50$), it achieved the highest overall \textbf{Accuracy (0.8041)} across all 16 experiments, along with strong \textbf{ROC-AUC (0.8424)} and \textbf{PR-AUC (0.6359)}, though Recall was moderate at \textbf{0.5561} ($0.55615$). Applying \texttt{class\_weight='balanced'} or \texttt{SMOTE} at Level~2 lifted Recall sharply to \textbf{0.7861} and \textbf{0.7995}, respectively, raising F1-Score to \textbf{0.6151} and \textbf{0.6190}. In Level~3, \texttt{GridSearchCV} (\texttt{C=5.0}, \texttt{solver='liblinear'}, \texttt{tuning\_time = 1.15s}) combined with OOF threshold $\tau = 0.330$ delivered \textbf{0.7193 Recall}, \textbf{0.6149 F1-Score}, and \textbf{0.8421 ROC-AUC} in only \textbf{0.0335s} single-fit training time (Figure~\ref{fig:lr_l3}).
+Logistic Regression proved remarkably competitive despite its linear hypothesis space. At Level~1 ($\tau = 0.50$), it achieved the highest overall \textbf{Accuracy (0.8041)} across all 16 experiments, along with strong \textbf{ROC-AUC (0.8424)} and \textbf{PR-AUC (0.6359)}, though Recall was moderate at \textbf{0.5561} ($0.55615$). Applying \texttt{class\_weight='balanced'} or \texttt{SMOTE} at Level~2 lifted Recall sharply to \textbf{0.7861} and \textbf{0.7995}, respectively, raising F1-Score to \textbf{0.6151} and \textbf{0.6190}. In Level~3, \texttt{GridSearchCV} (\texttt{C=5.0}, \texttt{solver='liblinear'}, \texttt{tuning\_time = 1.27s}) combined with OOF threshold $\tau = 0.330$ delivered \textbf{0.7193 Recall}, \textbf{0.6149 F1-Score}, and \textbf{0.8421 ROC-AUC} in only \textbf{0.0329s} single-fit training time (Figure~\ref{fig:lr_l3}).
 
 \begin{figure}[htbp]
 \centering
@@ -96,7 +96,7 @@ Logistic Regression proved remarkably competitive despite its linear hypothesis 
 \end{figure}
 
 \subsubsection{XGBoost (Nguyễn Văn Ninh)}
-Untuned XGBoost (Level~1, default depth 6 and learning rate 0.3) slightly overfit the training data, scoring \textbf{0.5520 F1-Score} and \textbf{0.8227 ROC-AUC}. In Level~2, \texttt{scale\_pos\_weight} improved Recall to \textbf{0.6818} (\textbf{F1 = 0.6000}), while in-fold \texttt{SMOTE} scored $0.6248 \pm 0.0161$ CV \texttt{average\_precision} versus $0.6243 \pm 0.0200$ for \emph{Original}---a negligible $+0.0005$ noise difference well inside one standard error ($\text{SE} = 0.0089$). Under the 1-SE parsimony rule, Level~3 retained the unresampled \emph{Original} distribution to preserve calibrated log-odds. Tuning 30 randomized configurations (\texttt{tuning\_time = 2.38s}) selected shallow, regularized trees (\texttt{n\_estimators=100}, \texttt{max\_depth=4}, \texttt{learning\_rate=0.05}, \texttt{subsample=0.9}, \texttt{colsample\_bytree=0.7}, \texttt{min\_child\_weight=3}). Combined with OOF threshold $\tau = 0.365$, tuned XGBoost achieved the highest overall \textbf{F1-Score (0.6329)}, \textbf{ROC-AUC (0.8465)}, and \textbf{PR-AUC (0.6646)}, alongside \textbf{0.7842 Accuracy} and \textbf{0.7005 Recall} in \textbf{0.0516s} fit time (Figure~\ref{fig:xgb_l3}).
+Untuned XGBoost (Level~1, default depth 6 and learning rate 0.3) slightly overfit the training data, scoring \textbf{0.5520 F1-Score} and \textbf{0.8227 ROC-AUC}. In Level~2, \texttt{scale\_pos\_weight} improved Recall to \textbf{0.6818} (\textbf{F1 = 0.6000}), while in-fold \texttt{SMOTE} scored $0.6248 \pm 0.0180$ CV \texttt{average\_precision} versus $0.6243 \pm 0.0223$ ($\text{ddof}=1$) for \emph{Original}---a negligible $+0.0005$ noise difference well inside one sample standard error ($\text{SE} = 0.0100$). Under the unified 1-SE parsimony rule (\texttt{select\_strategy\_1se()}), Level~3 retained the unresampled \emph{Original} distribution to preserve calibrated log-odds. Tuning 30 randomized configurations (\texttt{tuning\_time = 2.40s}) selected shallow, regularized trees (\texttt{n\_estimators=100}, \texttt{max\_depth=4}, \texttt{learning\_rate=0.05}, \texttt{subsample=0.9}, \texttt{colsample\_bytree=0.7}, \texttt{min\_child\_weight=3}). Combined with OOF threshold $\tau = 0.365$, tuned XGBoost achieved the highest overall \textbf{F1-Score (0.6329)}, \textbf{ROC-AUC (0.8465)}, and \textbf{PR-AUC (0.6646)}, alongside \textbf{0.7842 Accuracy} and \textbf{0.7005 Recall} in \textbf{0.0544s} fit time (Figure~\ref{fig:xgb_l3}).
 
 \begin{figure}[htbp]
 \centering
@@ -114,7 +114,7 @@ Untuned XGBoost (Level~1, default depth 6 and learning rate 0.3) slightly overfi
 \end{figure}
 
 \subsection{Master Cross-Model Comparison and Statistical Significance}
-Table~\ref{tab:master_comparison} compiles all 16 experimental runs logged in \texttt{results/metrics/summary\_comparison.csv} on the frozen 1,409-record Test split. Table~\ref{tab:stats_ci} reports 5-fold CV uncertainty, probability calibration, and 2,000-resample paired Bootstrap 95\% confidence intervals from \texttt{results/metrics/statistical\_tests.json}, while Figures~\ref{fig:comp_bars}--\ref{fig:comp_overlays} visualize the four finalized Level~3 pipelines.
+Table~\ref{tab:master_comparison} compiles all 16 experimental runs logged in \texttt{results/metrics/summary\_comparison.csv} on the frozen 1,409-record Test split. Table~\ref{tab:stats_ci} reports 5-fold CV uncertainty ($\text{ddof}=1$), probability calibration, and 2,000-resample paired Bootstrap 95\% confidence intervals from \texttt{results/metrics/statistical\_tests.json}, while Figures~\ref{fig:comp_bars}--\ref{fig:comp_cal} visualize performance, ranking curves, and probability calibration across the four Level~3 pipelines.
 
 {\scriptsize
 \setlength{\tabcolsep}{2.8pt}
@@ -128,29 +128,29 @@ Table~\ref{tab:master_comparison} compiles all 16 experimental runs logged in \t
 \hline
 \textbf{Model} & \textbf{Stage} & \textbf{Strategy} & \textbf{Thr.} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{ROC} & \textbf{PR} & \textbf{Fit (s)} \\
 \hline
-Logistic Reg. & L1 - Baseline & Original & 0.50 & \textbf{0.8041} & 0.6541 & 0.5561 & 0.6012 & 0.8424 & 0.6359 & 0.0350 \\
-Logistic Reg. & L2 - Imbalanced & class\_weight & 0.50 & 0.7388 & 0.5052 & 0.7861 & 0.6151 & 0.8418 & 0.6341 & 0.0361 \\
-Logistic Reg. & L2 - Imbalanced & SMOTE & 0.50 & 0.7388 & 0.5051 & \textbf{0.7995} & 0.6190 & 0.8401 & 0.6295 & 0.0749 \\
-Logistic Reg. & L3 - Tuned & Orig.\ + OOF Thr. & 0.33 & 0.7608 & 0.5369 & 0.7193 & 0.6149 & 0.8421 & 0.6312 & \textbf{0.0335} \\
+Logistic Reg. & L1 - Baseline & Original & 0.50 & \textbf{0.8041} & 0.6541 & 0.5561 & 0.6012 & 0.8424 & 0.6359 & \textbf{0.0320} \\
+Logistic Reg. & L2 - Imbalanced & class\_weight & 0.50 & 0.7388 & 0.5052 & 0.7861 & 0.6151 & 0.8418 & 0.6341 & 0.0324 \\
+Logistic Reg. & L2 - Imbalanced & SMOTE & 0.50 & 0.7388 & 0.5051 & \textbf{0.7995} & 0.6190 & 0.8401 & 0.6295 & 0.0743 \\
+Logistic Reg. & L3 - Tuned & Orig.\ + OOF Thr. & 0.33 & 0.7608 & 0.5369 & 0.7193 & 0.6149 & 0.8421 & 0.6312 & 0.0329 \\
 \hline
-Random Forest & L1 - Baseline & Original & 0.50 & 0.7899 & 0.6258 & 0.5187 & 0.5673 & 0.8256 & 0.6227 & 0.1251 \\
-Random Forest & L2 - Imbalanced & class\_weight & 0.50 & 0.7885 & 0.6250 & 0.5080 & 0.5605 & 0.8251 & 0.6166 & 0.1236 \\
-Random Forest & L2 - Imbalanced & SMOTE & 0.50 & 0.7807 & 0.5876 & 0.5829 & 0.5852 & 0.8246 & 0.5977 & 0.1984 \\
-Random Forest & L3 - Tuned & Orig.\ + OOF Thr. & 0.36 & 0.7779 & 0.5659 & 0.7005 & 0.6260 & 0.8448 & 0.6557 & 0.2031 \\
+Random Forest & L1 - Baseline & Original & 0.50 & 0.7899 & 0.6258 & 0.5187 & 0.5673 & 0.8256 & 0.6227 & 0.1231 \\
+Random Forest & L2 - Imbalanced & class\_weight & 0.50 & 0.7885 & 0.6250 & 0.5080 & 0.5605 & 0.8251 & 0.6166 & 0.1241 \\
+Random Forest & L2 - Imbalanced & SMOTE & 0.50 & 0.7807 & 0.5876 & 0.5829 & 0.5852 & 0.8246 & 0.5977 & 0.1966 \\
+Random Forest & L3 - Tuned & Orig.\ + OOF Thr. & 0.36 & 0.7779 & 0.5659 & 0.7005 & 0.6260 & 0.8448 & 0.6557 & 0.2220 \\
 \hline
-SVM & L1 - Baseline & Original (RBF) & 0.50 & 0.7935 & \textbf{0.6602} & 0.4572 & 0.5403 & 0.8002 & 0.6211 & 2.0927 \\
-SVM & L2 - Imbalanced & class\_weight & 0.50 & 0.7850 & 0.5872 & 0.6390 & 0.6120 & 0.8250 & 0.5951 & 2.4792 \\
-SVM & L2 - Imbalanced & SMOTE & 0.50 & 0.7559 & 0.5295 & 0.7193 & 0.6100 & 0.8238 & 0.5945 & 4.9485 \\
-SVM & L3 - Tuned & RBF + OOF Thr.\textsuperscript{\dag} & 0.25 & 0.7637 & 0.5419 & 0.7086 & 0.6141 & 0.8306 & 0.6275 & 1.8626 \\
+SVM & L1 - Baseline & Original (RBF) & 0.50 & 0.7935 & \textbf{0.6602} & 0.4572 & 0.5403 & 0.8002 & 0.6211 & 2.1001 \\
+SVM & L2 - Imbalanced & class\_weight & 0.50 & 0.7850 & 0.5872 & 0.6390 & 0.6120 & 0.8250 & 0.5951 & 2.4603 \\
+SVM & L2 - Imbalanced & SMOTE & 0.50 & 0.7559 & 0.5295 & 0.7193 & 0.6100 & 0.8238 & 0.5945 & 4.7302 \\
+SVM & L3 - Tuned & RBF + OOF Thr.\textsuperscript{\dag} & 0.25 & 0.7637 & 0.5419 & 0.7086 & 0.6141 & 0.8306 & 0.6275 & 1.8666 \\
 \hline
-XGBoost & L1 - Baseline & Original & 0.50 & 0.7800 & 0.6006 & 0.5107 & 0.5520 & 0.8227 & 0.6210 & 0.1185 \\
-XGBoost & L2 - Imbalanced & scale\_pos\_wt & 0.50 & 0.7587 & 0.5357 & 0.6818 & 0.6000 & 0.8197 & 0.6118 & 0.0630 \\
-XGBoost & L2 - Imbalanced & SMOTE & 0.50 & 0.7857 & 0.5952 & 0.6016 & 0.5984 & 0.8209 & 0.6048 & 0.1545 \\
-XGBoost & L3 - Tuned & Orig.\ + OOF Thr. & 0.365 & 0.7842 & 0.5771 & 0.7005 & \textbf{0.6329} & \textbf{0.8465} & \textbf{0.6646} & 0.0516 \\
+XGBoost & L1 - Baseline & Original & 0.50 & 0.7800 & 0.6006 & 0.5107 & 0.5520 & 0.8227 & 0.6210 & 0.1144 \\
+XGBoost & L2 - Imbalanced & scale\_pos\_wt & 0.50 & 0.7587 & 0.5357 & 0.6818 & 0.6000 & 0.8197 & 0.6118 & 0.0677 \\
+XGBoost & L2 - Imbalanced & SMOTE & 0.50 & 0.7857 & 0.5952 & 0.6016 & 0.5984 & 0.8209 & 0.6048 & 0.1354 \\
+XGBoost & L3 - Tuned & Orig.\ + OOF Thr. & 0.365 & 0.7842 & 0.5771 & 0.7005 & \textbf{0.6329} & \textbf{0.8465} & \textbf{0.6646} & 0.0544 \\
 \hline
 \end{tabular}%
 }
-\par\vspace{2pt}\raggedright\textsuperscript{\dag}SVM Fit (1.8626s) includes internal 5-fold Platt scaling (\texttt{probability=True}); pure margin \texttt{.fit(probability=False)} requires 0.2967s.
+\par\vspace{2pt}\raggedright\textsuperscript{\dag}SVM Fit (1.8666s) includes internal 5-fold Platt scaling (\texttt{probability=True}); pure margin \texttt{.fit(probability=False)} requires $\approx 0.29$s.
 \end{table}
 }
 
@@ -159,17 +159,17 @@ XGBoost & L3 - Tuned & Orig.\ + OOF Thr. & 0.365 & 0.7842 & 0.5771 & 0.7005 & \t
 \renewcommand{\arraystretch}{1.15}
 \begin{table}[htbp]
 \centering
-\caption{5-Fold CV Stability, Calibration Quality, and 2,000-Resample Paired Bootstrap 95\% CIs (Level 3 Models)}
+\caption{5-Fold CV Stability ($\text{ddof}=1$), Calibration Quality, and 2,000-Resample Paired Bootstrap 95\% CIs (Level 3 Models)}
 \label{tab:stats_ci}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|c|c|c|c|c|c|c|}
 \hline
 \textbf{Level 3 Model} & \textbf{CV PR-AUC ($\mu \pm \sigma$)} & \textbf{ROC-AUC [95\% CI]} & \textbf{PR-AUC [95\% CI]} & \textbf{F1 [95\% CI]} & \textbf{Mean $\hat{p}$} & \textbf{Brier} & \textbf{ECE} \\
 \hline
-XGBoost (Orig.) & \textbf{0.6691 $\pm$ 0.0203} & [0.8240, 0.8669] & [0.6128, 0.7121] & [0.5902, 0.6713] & 0.2664 & \textbf{0.1353} & 0.0148 \\
-Random Forest & 0.6656 $\pm$ 0.0202 & [0.8217, 0.8657] & [0.6012, 0.7061] & [0.5842, 0.6628] & 0.2665 & 0.1359 & \textbf{0.0131} \\
-Logistic Reg. & 0.6616 $\pm$ 0.0191 & [0.8184, 0.8633] & [0.5754, 0.6841] & [0.5748, 0.6521] & 0.2678 & 0.1381 & 0.0258 \\
-SVM (RBF+Platt) & 0.6542 $\pm$ 0.0134 & [0.8062, 0.8530] & [0.5719, 0.6796] & [0.5721, 0.6520] & 0.2707 & 0.1432 & 0.0482 \\
+XGBoost (Orig.) & \textbf{0.6691 $\pm$ 0.0227} & [0.8240, 0.8669] & [0.6128, 0.7121] & [0.5902, 0.6713] & 0.2664 & \textbf{0.1353} & 0.0148 \\
+Random Forest & 0.6656 $\pm$ 0.0226 & [0.8217, 0.8657] & [0.6012, 0.7061] & [0.5842, 0.6628] & 0.2665 & 0.1359 & \textbf{0.0131} \\
+Logistic Reg. & 0.6616 $\pm$ 0.0214 & [0.8184, 0.8633] & [0.5754, 0.6841] & [0.5748, 0.6521] & 0.2678 & 0.1381 & 0.0258 \\
+SVM (RBF+Platt) & 0.6542 $\pm$ 0.0150 & [0.8062, 0.8530] & [0.5719, 0.6796] & [0.5721, 0.6520] & 0.2707 & 0.1432 & 0.0482 \\
 \hline
 \end{tabular}%
 }
@@ -198,10 +198,17 @@ SVM (RBF+Platt) & 0.6542 $\pm$ 0.0134 & [0.8062, 0.8530] & [0.5719, 0.6796] & [0
 \label{fig:comp_overlays}
 \end{figure}
 
-Several critical insights emerge objectively from Tables~\ref{tab:master_comparison}--\ref{tab:stats_ci} and Figures~\ref{fig:comp_bars}--\ref{fig:comp_overlays}:
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{comparison/calibration_curve.png}
+\caption{10-bin Reliability Diagram (Calibration Curve) across Level~3 models with the low-probability Bayes break-even region ($p \in [0.00, 0.20]$) highlighted.}
+\label{fig:comp_cal}
+\end{figure}
+
+Several critical insights emerge objectively from Tables~\ref{tab:master_comparison}--\ref{tab:stats_ci} and Figures~\ref{fig:comp_bars}--\ref{fig:comp_cal}:
 \begin{enumerate}[leftmargin=1.5em]
-    \item \textbf{Calibrated XGBoost leads across ranking, F1, and speed:} Dropping noisy SMOTE via the 1-SE rule elevated tuned XGBoost to \#1 in \textbf{F1-Score (0.6329)}, \textbf{ROC-AUC (0.8465)}, \textbf{PR-AUC (0.6646)}, \textbf{Brier Score (0.1353)}, and \textbf{Log-Loss (0.4142)} while training in \textbf{0.0516s} and closely tracking true Test churn prevalence ($0.2664$ vs.\ $0.2654$).
-    \item \textbf{Paired Bootstrap significance:} Across $B = 2{,}000$ Test resamples, XGBoost significantly outperforms SVM on both ROC-AUC ($p < 0.001$) and PR-AUC ($p < 0.001$), and outperforms Logistic Regression on PR-AUC ($+0.0334$, $p = 0.005$). Conversely, differences between XGBoost and Random Forest on ROC-AUC ($p = 0.376$), PR-AUC ($p = 0.169$), and F1 ($p = 0.434$) fall well within sampling variability at $n = 1{,}409$.
-    \item \textbf{Linear baseline strength:} Tuned Logistic Regression achieved \textbf{0.8421 ROC-AUC} in \textbf{0.0335s} ($6\times$ faster than Random Forest and $9\times$ faster than pure-margin SVM), confirming strong additive log-odds structure alongside competitive calibration ($\text{ECE} = 0.0258$).
+    \item \textbf{Calibrated XGBoost leads across ranking, F1, and low-risk calibration:} Dropping noisy SMOTE via the 1-SE rule elevated tuned XGBoost to \#1 in \textbf{F1-Score (0.6329)}, \textbf{ROC-AUC (0.8465)}, \textbf{PR-AUC (0.6646)}, \textbf{Brier Score (0.1353)}, and \textbf{Log-Loss (0.4142)} while training in \textbf{0.0544s}. Crucially for cost-sensitive deployment (Figure~\ref{fig:comp_cal}), XGBoost closely tracks empirical churn rates inside the low-probability break-even bin $[0.0, 0.1)$ ($0.0377$ predicted vs.\ $0.0366$ actual), whereas SVM Platt scaling overestimates risk in $[0.0, 0.1)$ ($0.0701$ vs.\ $0.0288$) and exhibits $\text{ECE} = 0.0482$.
+    \item \textbf{Paired Bootstrap significance~\cite{phipson2010}:} Across $B = 2{,}000$ Test resamples with finite-sample correction $(k + 1)/(B + 1)$, XGBoost significantly outperforms SVM on both ROC-AUC ($p = 0.0010$) and PR-AUC ($p = 0.0010$), and outperforms Logistic Regression on PR-AUC ($+0.0334$, $p = 0.0060$). Conversely, differences between XGBoost and Random Forest on ROC-AUC ($p = 0.3768$), PR-AUC ($p = 0.1699$), and F1 ($p = 0.4348$) fall well within sampling variability at $n = 1{,}409$.
+    \item \textbf{Linear baseline strength:} Tuned Logistic Regression achieved \textbf{0.8421 ROC-AUC} in \textbf{0.0329s} ($7\times$ faster than Random Forest and $9\times$ faster than pure-margin SVM), confirming strong additive log-odds structure alongside competitive calibration ($\text{ECE} = 0.0258$).
     \item \textbf{Value of threshold-independent tuning + OOF thresholding:} Across all four algorithms, Level~1 baselines suffered low Recall ($0.457$--$0.556$). Optimizing \texttt{average\_precision} in CV paired with Train OOF threshold calibration lifted Level~3 Recall into the $0.701$--$0.719$ range and improved F1-Score by $+0.059$ (RF), $+0.074$ (SVM), and $+0.081$ (XGBoost) without inspecting Test labels.
 \end{enumerate}

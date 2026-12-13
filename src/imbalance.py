@@ -177,3 +177,38 @@ def find_cost_optimal_threshold(
         "threshold_curve": curve_df,
         "oof_scores": oof_scores,
     }
+
+
+def select_strategy_1se(
+    cv_scores_map: Dict[str, np.ndarray | list[float]],
+    baseline_key: str = "Original",
+) -> Dict[str, Any]:
+    """Select an imbalanced strategy only when its CV score beats baseline by > 1 SE (ddof=1)."""
+    orig_arr = np.asarray(cv_scores_map[baseline_key], dtype=float)
+    orig_mean = float(orig_arr.mean())
+    orig_std = float(orig_arr.std(ddof=1))
+    orig_se = float(orig_std / np.sqrt(len(orig_arr)))
+
+    stats: Dict[str, Dict[str, float]] = {}
+    for key, vals in cv_scores_map.items():
+        arr = np.asarray(vals, dtype=float)
+        stats[key] = {
+            "mean": round(float(arr.mean()), 6),
+            "std": round(float(arr.std(ddof=1)), 6),
+        }
+
+    alt_keys = [k for k in cv_scores_map.keys() if k != baseline_key]
+    best_alt = max(alt_keys, key=lambda k: stats[k]["mean"]) if alt_keys else baseline_key
+    alt_gain = float(stats[best_alt]["mean"] - orig_mean) if alt_keys else 0.0
+    selected = best_alt if alt_gain > orig_se else baseline_key
+
+    return {
+        "selected_strategy": selected,
+        "baseline_key": baseline_key,
+        "orig_mean": round(orig_mean, 6),
+        "orig_std": round(orig_std, 6),
+        "orig_se": round(orig_se, 6),
+        "best_alt": best_alt,
+        "alt_gain": round(alt_gain, 6),
+        "stats": stats,
+    }

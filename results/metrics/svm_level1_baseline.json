@@ -6,7 +6,7 @@
   "strategy": "Original (RBF)",
   "threshold": 0.5,
   "used_predict_proba": true,
-  "train_time_sec": 2.0927,
+  "train_time_sec": 2.1001,
   "tuning_time_sec": null,
   "metrics": {
     "accuracy": 0.793471,

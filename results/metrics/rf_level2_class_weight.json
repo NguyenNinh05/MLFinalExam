@@ -6,7 +6,7 @@
   "strategy": "class_weight=balanced",
   "threshold": 0.5,
   "used_predict_proba": true,
-  "train_time_sec": 0.1236,
+  "train_time_sec": 0.1241,
   "tuning_time_sec": null,
   "metrics": {
     "accuracy": 0.788502,

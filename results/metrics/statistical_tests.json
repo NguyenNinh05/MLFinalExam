@@ -4,9 +4,9 @@
   "models": {
     "Logistic Regression": {
       "cv_pr_auc_mean": 0.661615,
-      "cv_pr_auc_std": 0.019132,
+      "cv_pr_auc_std": 0.02139,
       "cv_roc_auc_mean": 0.846292,
-      "cv_roc_auc_std": 0.012664,
+      "cv_roc_auc_std": 0.014158,
       "test_prevalence": 0.265436,
       "mean_pred_prob": 0.267831,
       "brier_score": 0.13813,
@@ -29,9 +29,9 @@
     },
     "Random Forest": {
       "cv_pr_auc_mean": 0.665626,
-      "cv_pr_auc_std": 0.020234,
+      "cv_pr_auc_std": 0.022622,
       "cv_roc_auc_mean": 0.848196,
-      "cv_roc_auc_std": 0.010643,
+      "cv_roc_auc_std": 0.0119,
       "test_prevalence": 0.265436,
       "mean_pred_prob": 0.266468,
       "brier_score": 0.135918,
@@ -54,9 +54,9 @@
     },
     "SVM": {
       "cv_pr_auc_mean": 0.654241,
-      "cv_pr_auc_std": 0.013444,
+      "cv_pr_auc_std": 0.015031,
       "cv_roc_auc_mean": 0.837093,
-      "cv_roc_auc_std": 0.012688,
+      "cv_roc_auc_std": 0.014185,
       "test_prevalence": 0.265436,
       "mean_pred_prob": 0.270731,
       "brier_score": 0.143247,
@@ -79,9 +79,9 @@
     },
     "XGBoost": {
       "cv_pr_auc_mean": 0.669082,
-      "cv_pr_auc_std": 0.020337,
+      "cv_pr_auc_std": 0.022737,
       "cv_roc_auc_mean": 0.849243,
-      "cv_roc_auc_std": 0.011743,
+      "cv_roc_auc_std": 0.01313,
       "test_prevalence": 0.265436,
       "mean_pred_prob": 0.266379,
       "brier_score": 0.135277,
@@ -105,34 +105,34 @@
   },
   "pairwise_bootstrap_pvalues": {
     "Logistic Regression vs Random Forest": {
-      "roc_auc": 0.463,
-      "pr_auc": 0.054,
-      "f1": 0.276
+      "roc_auc": 0.4638,
+      "pr_auc": 0.055,
+      "f1": 0.2769
     },
     "Logistic Regression vs SVM": {
-      "roc_auc": 0.0,
-      "pr_auc": 0.555,
-      "f1": 0.923
+      "roc_auc": 0.001,
+      "pr_auc": 0.5557,
+      "f1": 0.9235
     },
     "Logistic Regression vs XGBoost": {
-      "roc_auc": 0.241,
-      "pr_auc": 0.005,
-      "f1": 0.114
+      "roc_auc": 0.2419,
+      "pr_auc": 0.006,
+      "f1": 0.1149
     },
     "Random Forest vs SVM": {
-      "roc_auc": 0.001,
-      "pr_auc": 0.009,
-      "f1": 0.312
+      "roc_auc": 0.002,
+      "pr_auc": 0.01,
+      "f1": 0.3128
     },
     "Random Forest vs XGBoost": {
-      "roc_auc": 0.376,
-      "pr_auc": 0.169,
-      "f1": 0.434
+      "roc_auc": 0.3768,
+      "pr_auc": 0.1699,
+      "f1": 0.4348
     },
     "SVM vs XGBoost": {
-      "roc_auc": 0.0,
-      "pr_auc": 0.0,
-      "f1": 0.136
+      "roc_auc": 0.001,
+      "pr_auc": 0.001,
+      "f1": 0.1369
     }
   }
 }

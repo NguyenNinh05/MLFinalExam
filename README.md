@@ -19,12 +19,12 @@ End-to-end, reproducible, zero-data-leakage machine learning pipeline, statistic
 
 | Final Tuned Model (Level 3) | Strategy | Thr. | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | Fit (s) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost** | Original + OOF Thr. | 0.365 | **0.7842** | **0.5771** | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0516 |
-| **Random Forest** | Original + OOF Thr. | 0.360 | 0.7779 | 0.5659 | 0.7005 | 0.6260 | 0.8448 | 0.6557 | 0.2031 |
-| **Logistic Regression** | Original + OOF Thr. | 0.330 | 0.7608 | 0.5369 | **0.7193** | 0.6149 | 0.8421 | 0.6312 | **0.0335** |
-| **SVM (RBF)** | Original (RBF) + OOF Thr.\* | 0.250 | 0.7637 | 0.5419 | 0.7086 | 0.6141 | 0.8306 | 0.6275 | 1.8626 |
+| **XGBoost** | Original + OOF Thr. | 0.365 | **0.7842** | **0.5771** | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0544 |
+| **Random Forest** | Original + OOF Thr. | 0.360 | 0.7779 | 0.5659 | 0.7005 | 0.6260 | 0.8448 | 0.6557 | 0.2220 |
+| **Logistic Regression** | Original + OOF Thr. | 0.330 | 0.7608 | 0.5369 | **0.7193** | 0.6149 | 0.8421 | 0.6312 | **0.0329** |
+| **SVM (RBF)** | Original (RBF) + OOF Thr.\* | 0.250 | 0.7637 | 0.5419 | 0.7086 | 0.6141 | 0.8306 | 0.6275 | 1.8666 |
 
-\* *SVM Fit (1.8626s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in `0.2967s`.*
+\* *SVM Fit (1.8666s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in `~0.29s`.*
 
 ---
 

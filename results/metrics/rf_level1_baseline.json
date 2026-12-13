@@ -6,7 +6,7 @@
   "strategy": "Original",
   "threshold": 0.5,
   "used_predict_proba": true,
-  "train_time_sec": 0.1251,
+  "train_time_sec": 0.1231,
   "tuning_time_sec": null,
   "metrics": {
     "accuracy": 0.789922,

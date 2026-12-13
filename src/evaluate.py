@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from sklearn.calibration import calibration_curve
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
@@ -342,6 +343,26 @@ def plot_comparison_charts(
         plt.show()
     plt.close(fig_pr)
 
+    # 4. Calibration / Reliability Diagram (10 uniform bins)
+    fig_cal, ax_cal = plt.subplots(figsize=(6.8, 5.2))
+    ax_cal.axvspan(0.0, 0.20, color="#fff3cd", alpha=0.55, label="Cost break-even zone [0.00, 0.20]")
+    ax_cal.plot([0, 1], [0, 1], linestyle="--", color="gray", lw=1.2, label="Perfect calibration")
+    for (name, pipe), color in zip(models_dict.items(), palette):
+        scores, _ = get_positive_scores(pipe, X_test)
+        probs_clip = np.clip(scores, 1e-7, 1.0 - 1e-7)
+        frac_pos, mean_pred = calibration_curve(y_true, probs_clip, n_bins=10, strategy="uniform")
+        ece_val = _compute_ece(y_true, probs_clip, n_bins=10)
+        ax_cal.plot(mean_pred, frac_pos, marker="o", lw=2, markersize=5, color=color, label=f"{name} (ECE = {ece_val:.4f})")
+    ax_cal.set_xlabel("Mean Predicted Churn Probability")
+    ax_cal.set_ylabel("Empirical Churn Fraction")
+    ax_cal.set_title("Reliability Diagram (Calibration Curve) — 4 Tuned Models")
+    ax_cal.legend(loc="upper left", fontsize=8.3)
+    fig_cal.tight_layout()
+    fig_cal.savefig(comp_dir / "calibration_curve.png", dpi=150, bbox_inches="tight")
+    if show_plots:
+        plt.show()
+    plt.close(fig_cal)
+
 
 def _compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> float:
     """Compute Expected Calibration Error with equal-width probability bins."""
@@ -390,9 +411,9 @@ def compute_model_diagnostics(
 
         summary[name] = {
             "cv_pr_auc_mean": round(float(cv_out["test_pr_auc"].mean()), 6),
-            "cv_pr_auc_std": round(float(cv_out["test_pr_auc"].std()), 6),
+            "cv_pr_auc_std": round(float(cv_out["test_pr_auc"].std(ddof=1)), 6),
             "cv_roc_auc_mean": round(float(cv_out["test_roc_auc"].mean()), 6),
-            "cv_roc_auc_std": round(float(cv_out["test_roc_auc"].std()), 6),
+            "cv_roc_auc_std": round(float(cv_out["test_roc_auc"].std(ddof=1)), 6),
             "test_prevalence": round(float(y_te.mean()), 6),
             "mean_pred_prob": round(float(probs.mean()), 6),
             "brier_score": round(float(brier_score_loss(y_te, probs_clip)), 6),
@@ -434,7 +455,9 @@ def compute_model_diagnostics(
             pairwise_pvalues[pair_key] = {}
             for mkey in ("roc_auc", "pr_auc", "f1"):
                 diff = np.asarray(boot_stats[m1][mkey]) - np.asarray(boot_stats[m2][mkey])
-                p_val = 2.0 * min(float((diff <= 0).mean()), float((diff >= 0).mean()))
+                # Phipson & Smyth (2010) finite-sample Monte Carlo p-value correction
+                k_min = min(int((diff <= 0).sum()), int((diff >= 0).sum()))
+                p_val = 2.0 * (k_min + 1) / (len(diff) + 1)
                 pairwise_pvalues[pair_key][mkey] = round(min(1.0, p_val), 4)
 
     return {

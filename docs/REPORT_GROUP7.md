@@ -60,11 +60,11 @@ Key data-quality findings audited in `notebooks/01_EDA_and_RandomForest_Thanh.ip
 ### 2.2. Imbalanced Data Handling & OOF Threshold Tuning (`src/imbalance.py`)
 - **Majority Dummy Baseline:** Achieves **73.46% Accuracy** with **0.0000 Recall** and **0.0000 F1-Score**.
 - **Shared CV Splitter (`get_cv()`):** `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` shared identically across search and `cross_val_predict()`.
-- **1-SE Parsimony Rule (Level 2 $\to$ Level 3):** Level 2 compares (1) Original, (2a) `class_weight='balanced'` / `scale_pos_weight = 2.7686`, and (2b) `SMOTE(random_state=42)` inside `imblearn.pipeline.Pipeline`. An imbalanced strategy is adopted for Level 3 only if its CV PR-AUC gain exceeds $1\,\text{SE}$ over Original—preventing noisy SMOTE selection (such as +0.0005 in XGBoost) from distorting calibration.
+- **1-SE Parsimony Rule (Level 2 $\to$ Level 3):** Level 2 compares (1) Original, (2a) `class_weight='balanced'` / `scale_pos_weight = 2.7686`, and (2b) `SMOTE(random_state=42)` inside `imblearn.pipeline.Pipeline` via unified `select_strategy_1se()` (`ddof=1`). An imbalanced strategy is adopted for Level 3 only if its CV PR-AUC gain exceeds $1\,\text{SE}$ over Original—preventing noisy SMOTE selection (e.g., +0.0005 < $\text{SE}=0.0100$ in XGBoost) from distorting calibration.
 - **Train OOF Threshold Tuning:** `find_best_threshold()` optimizes F1-Score over $\tau \in [0.10, 0.85]$, and `find_cost_optimal_threshold()` optimizes expected net business benefit over $\tau \in [0.02, 0.85]$ strictly on Train OOF scores.
 
 ### 2.3. Unified Evaluation & Diagnostics (`src/evaluate.py`)
-`evaluate_model()` logs all 6 metrics, single-fit `train_time_sec`, and portable relative paths; `compute_model_diagnostics()` computes 5-fold CV `mean ± std`, Brier/Log-Loss/ECE calibration, and $B = 2{,}000$ paired Bootstrap 95% confidence intervals saved in `results/metrics/statistical_tests.json`.
+`evaluate_model()` logs all 6 metrics, single-fit `train_time_sec`, and portable relative paths; `compute_model_diagnostics()` computes 5-fold CV `mean ± std` (`ddof=1`), Brier/Log-Loss/ECE calibration metrics, `calibration_curve.png`, and $B = 2{,}000$ paired Bootstrap 95% confidence intervals with Phipson–Smyth finite-sample p-values in `results/metrics/statistical_tests.json`.
 
 ---
 
@@ -76,33 +76,33 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 
 | Model | Stage | Strategy | Thr. | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | Fit (s) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Logistic Regression** | L1 - Baseline | Original | 0.50 | **0.8041** | 0.6541 | 0.5561 | 0.6012 | 0.8424 | 0.6359 | 0.0350 |
-| **Logistic Regression** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7388 | 0.5052 | 0.7861 | 0.6151 | 0.8418 | 0.6341 | 0.0361 |
-| **Logistic Regression** | L2 - Imbalanced | SMOTE | 0.50 | 0.7388 | 0.5051 | **0.7995** | 0.6190 | 0.8401 | 0.6295 | 0.0749 |
-| **Logistic Regression** | L3 - Tuned | Original + OOF Thr. | 0.33 | 0.7608 | 0.5369 | 0.7193 | 0.6149 | 0.8421 | 0.6312 | **0.0335** |
-| **Random Forest** | L1 - Baseline | Original | 0.50 | 0.7899 | 0.6258 | 0.5187 | 0.5673 | 0.8256 | 0.6227 | 0.1251 |
-| **Random Forest** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7885 | 0.6250 | 0.5080 | 0.5605 | 0.8251 | 0.6166 | 0.1236 |
-| **Random Forest** | L2 - Imbalanced | SMOTE | 0.50 | 0.7807 | 0.5876 | 0.5829 | 0.5852 | 0.8246 | 0.5977 | 0.1984 |
-| **Random Forest** | L3 - Tuned | Original + OOF Thr. | 0.36 | 0.7779 | 0.5659 | 0.7005 | 0.6260 | 0.8448 | 0.6557 | 0.2031 |
-| **SVM** | L1 - Baseline | Original (RBF) | 0.50 | 0.7935 | **0.6602** | 0.4572 | 0.5403 | 0.8002 | 0.6211 | 2.0927 |
-| **SVM** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7850 | 0.5872 | 0.6390 | 0.6120 | 0.8250 | 0.5951 | 2.4792 |
-| **SVM** | L2 - Imbalanced | SMOTE | 0.50 | 0.7559 | 0.5295 | 0.7193 | 0.6100 | 0.8238 | 0.5945 | 4.9485 |
-| **SVM** | L3 - Tuned | Original (RBF) + OOF Thr.\* | 0.25 | 0.7637 | 0.5419 | 0.7086 | 0.6141 | 0.8306 | 0.6275 | 1.8626 |
-| **XGBoost** | L1 - Baseline | Original | 0.50 | 0.7800 | 0.6006 | 0.5107 | 0.5520 | 0.8227 | 0.6210 | 0.1185 |
-| **XGBoost** | L2 - Imbalanced | `scale_pos_weight` | 0.50 | 0.7587 | 0.5357 | 0.6818 | 0.6000 | 0.8197 | 0.6118 | 0.0630 |
-| **XGBoost** | L2 - Imbalanced | SMOTE | 0.50 | 0.7857 | 0.5952 | 0.6016 | 0.5984 | 0.8209 | 0.6048 | 0.1545 |
-| **XGBoost** | L3 - Tuned | Original + OOF Thr. | 0.365 | 0.7842 | 0.5771 | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0516 |
+| **Logistic Regression** | L1 - Baseline | Original | 0.50 | **0.8041** | 0.6541 | 0.5561 | 0.6012 | 0.8424 | 0.6359 | **0.0320** |
+| **Logistic Regression** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7388 | 0.5052 | 0.7861 | 0.6151 | 0.8418 | 0.6341 | 0.0324 |
+| **Logistic Regression** | L2 - Imbalanced | SMOTE | 0.50 | 0.7388 | 0.5051 | **0.7995** | 0.6190 | 0.8401 | 0.6295 | 0.0743 |
+| **Logistic Regression** | L3 - Tuned | Original + OOF Thr. | 0.33 | 0.7608 | 0.5369 | 0.7193 | 0.6149 | 0.8421 | 0.6312 | 0.0329 |
+| **Random Forest** | L1 - Baseline | Original | 0.50 | 0.7899 | 0.6258 | 0.5187 | 0.5673 | 0.8256 | 0.6227 | 0.1231 |
+| **Random Forest** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7885 | 0.6250 | 0.5080 | 0.5605 | 0.8251 | 0.6166 | 0.1241 |
+| **Random Forest** | L2 - Imbalanced | SMOTE | 0.50 | 0.7807 | 0.5876 | 0.5829 | 0.5852 | 0.8246 | 0.5977 | 0.1966 |
+| **Random Forest** | L3 - Tuned | Original + OOF Thr. | 0.36 | 0.7779 | 0.5659 | 0.7005 | 0.6260 | 0.8448 | 0.6557 | 0.2220 |
+| **SVM** | L1 - Baseline | Original (RBF) | 0.50 | 0.7935 | **0.6602** | 0.4572 | 0.5403 | 0.8002 | 0.6211 | 2.1001 |
+| **SVM** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7850 | 0.5872 | 0.6390 | 0.6120 | 0.8250 | 0.5951 | 2.4603 |
+| **SVM** | L2 - Imbalanced | SMOTE | 0.50 | 0.7559 | 0.5295 | 0.7193 | 0.6100 | 0.8238 | 0.5945 | 4.7302 |
+| **SVM** | L3 - Tuned | Original (RBF) + OOF Thr.\* | 0.25 | 0.7637 | 0.5419 | 0.7086 | 0.6141 | 0.8306 | 0.6275 | 1.8666 |
+| **XGBoost** | L1 - Baseline | Original | 0.50 | 0.7800 | 0.6006 | 0.5107 | 0.5520 | 0.8227 | 0.6210 | 0.1144 |
+| **XGBoost** | L2 - Imbalanced | `scale_pos_weight` | 0.50 | 0.7587 | 0.5357 | 0.6818 | 0.6000 | 0.8197 | 0.6118 | 0.0677 |
+| **XGBoost** | L2 - Imbalanced | SMOTE | 0.50 | 0.7857 | 0.5952 | 0.6016 | 0.5984 | 0.8209 | 0.6048 | 0.1354 |
+| **XGBoost** | L3 - Tuned | Original + OOF Thr. | 0.365 | 0.7842 | 0.5771 | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0544 |
 
-\* *SVM Fit (1.8626s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in `0.2967s`.*
+\* *SVM Fit (1.8666s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in ~`0.29s`.*
 
 ### 3.2. CV Stability, Calibration, and 2,000-Resample Bootstrap 95% CIs (`statistical_tests.json`)
 
 | Level 3 Model | CV PR-AUC ($\mu \pm \sigma$) | ROC-AUC [95% CI] | PR-AUC [95% CI] | Mean $\hat{p}$ | Brier | Log-Loss | ECE (10-bin) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost (Original)** | **0.6691 ± 0.0203** | [0.8240, 0.8669] | [0.6128, 0.7121] | 0.2664 | **0.1353** | **0.4142** | 0.0148 |
-| **Random Forest** | 0.6656 ± 0.0202 | [0.8217, 0.8657] | [0.6012, 0.7061] | 0.2665 | 0.1359 | 0.4163 | **0.0131** |
-| **Logistic Regression** | 0.6616 ± 0.0191 | [0.8184, 0.8633] | [0.5754, 0.6841] | 0.2678 | 0.1381 | 0.4205 | 0.0258 |
-| **SVM (RBF + Platt)** | 0.6542 ± 0.0134 | [0.8062, 0.8530] | [0.5719, 0.6796] | 0.2707 | 0.1432 | 0.4417 | 0.0482 |
+| **XGBoost (Original)** | **0.6691 ± 0.0227** | [0.8240, 0.8669] | [0.6128, 0.7121] | 0.2664 | **0.1353** | **0.4142** | 0.0148 |
+| **Random Forest** | 0.6656 ± 0.0226 | [0.8217, 0.8657] | [0.6012, 0.7061] | 0.2665 | 0.1359 | 0.4163 | **0.0131** |
+| **Logistic Regression** | 0.6616 ± 0.0214 | [0.8184, 0.8633] | [0.5754, 0.6841] | 0.2678 | 0.1381 | 0.4205 | 0.0258 |
+| **SVM (RBF + Platt)** | 0.6542 ± 0.0150 | [0.8062, 0.8530] | [0.5719, 0.6796] | 0.2707 | 0.1432 | 0.4417 | 0.0482 |
 
 ![Grouped Metric Comparison](../results/figures/comparison/model_metrics_comparison.png)
 
@@ -110,11 +110,13 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 
 ![PR Overlay](../results/figures/comparison/pr_overlay.png)
 
+![Calibration Curve](../results/figures/comparison/calibration_curve.png)
+
 ---
 
 ## Chapter 4: Explainability, Business Impact, and Retention Strategy
 
-### 4.1. Global SHAP & Full-Rank Odds Ratios (`drop='first'`) + VIF Audit
+### 4.1. Global SHAP & Full-Rank $L_2$-Regularized Odds Ratios (`drop='first'`, `lbfgs`) + VIF Audit
 ![SHAP Summary Beeswarm](../results/figures/ninh_xgb_shap/shap_summary_beeswarm.png)
 
 ![SHAP Bar Importance](../results/figures/ninh_xgb_shap/shap_bar_importance.png)
@@ -122,7 +124,7 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 ![Logistic Regression Full-Rank Odds Ratios](../results/figures/an_lr/lr_odds_ratio.png)
 
 - **Top Global SHAP Drivers (Calibrated XGBoost, $E[f(X)] = -1.0411$, prior $26.09\%$):** `Contract_Month-to-month` (0.5901), `tenure` (0.3648), `InternetService_Fiber optic` (0.2515), `MonthlyCharges` (0.2484), `Contract_Two year` (0.2137), `PaymentMethod_Electronic check` (0.1852), `TotalCharges` (0.1377), `PaperlessBilling_Yes` (0.1240), `OnlineSecurity_Yes` (0.1090), `StreamingMovies_Yes` (0.0952).
-- **Full-Rank Odds Ratios (`drop='first'`, `lr_odds_ratio.csv`):** Setting explicit baselines (`Month-to-month`, `DSL`, `Bank transfer`) puts `InternetService_Fiber optic` at $\text{OR} = 4.72$ ($\beta = +1.5523$) and flips `PaymentMethod_Electronic check` to $\text{OR} = 1.46$ ($\beta = +0.3797$, $\text{VIF} = 1.97$), matching EDA (`45.29%`) and SHAP. Meanwhile, `MonthlyCharges` ($\text{VIF} = 861.91$) and `TotalCharges` ($\text{VIF} = 11.00$) exhibit high collinearity with active service dummies, inverting conditional linear signs (`MonthlyCharges` $\text{OR} = 0.40$).
+- **Full-Rank $L_2$ Odds Ratios (`drop='first'`, `solver='lbfgs'`, `lr_odds_ratio.csv`):** Leaving $\beta_0$ unpenalized with explicit baselines (`Month-to-month`, `DSL`, `Bank transfer`) puts `InternetService_Fiber optic` at $\text{OR} = 6.68$ ($\beta = +1.8993$) and `PaymentMethod_Electronic check` at $\text{OR} = 1.47$ ($\beta = +0.3842$, $\text{VIF} = 1.97$), matching EDA (`45.29%`) and SHAP. Meanwhile, `MonthlyCharges` ($\text{VIF} = 861.91$) and `TotalCharges` ($\text{VIF} = 11.00$) exhibit severe collinearity with active service dummies, inverting conditional linear signs (`MonthlyCharges` $\text{OR} = 0.26$).
 
 ### 4.2. Local SHAP Waterfall Explanations (Unscaled Units)
 ![Local SHAP Customer 1](../results/figures/ninh_xgb_shap/shap_waterfall_customer1.png)
@@ -133,9 +135,9 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 - **Customer #2 — Mixed-Signal Protected Non-Churner (Test Index 1316, $P(\text{Churn}) = 0.0657$):** Fiber optic ($+0.2150$) and StreamingMovies ($+0.1257$) push risk up, but not being Month-to-month ($-0.8648$), `Contract_Two year = 1` ($-0.6563$), `tenure = 52 months` ($-0.2778$), and automatic credit-card billing ($-0.1523$) anchor retention strongly.
 
 ### 4.3. Comprehensive Cost–Benefit Analysis (Test Set, $n = 1{,}409$)
-Assuming **$20** offer cost and **$500** 12-month retained LTV (break-even $p^* = 0.1333$ at 30% save, $0.0800$ at 50% save):
+Assuming **\$20** offer cost and **\$500** 12-month retained LTV (break-even $p^* = 0.1333$ at 30% save, $0.0800$ at 50% save):
 
-| Targeting Strategy | Thr. | TP | FP | Cost ($) | Net @ 30% ($) | Net @ 50% ($) | Net @ 100% ($) | ROI @ 50% |
+| Targeting Strategy | Thr. | TP | FP | Cost (\$) | Net @ 30% (\$) | Net @ 50% (\$) | Net @ 100% (\$) | ROI @ 50% |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Best Baseline (LR) | 0.500 | 208 | 110 | 6,360 | 24,840 | 45,640 | 97,640 | 717.6% |
 | Tuned RF (F1 OOF) | 0.360 | 262 | 201 | 9,260 | 30,040 | 56,240 | 121,740 | 607.3% |
@@ -148,7 +150,7 @@ Assuming **$20** offer cost and **$500** 12-month retained LTV (break-even $p^* 
 
 ### 4.4. Actionable Recommendations & Limitations
 1. **90-Day Early Onboarding & Contract Migration:** Convert high-risk Month-to-month subscribers ($\text{tenure} \le 6$) via 12-month discounted bundles.
-2. **Fiber Optic QoS & Pricing Review:** Audit Fiber optic accounts above $80/month where churn hits 41.89% ($\text{OR} = 4.72$ vs. DSL).
+2. **Fiber Optic QoS & Pricing Review:** Audit Fiber optic accounts above \$80/month where churn hits 41.89% ($\text{OR} = 6.68$ vs. DSL).
 3. **Complimentary Security/TechSupport Trials:** Offer 3-month free `OnlineSecurity` + `TechSupport` add-ons to lift switching costs.
-4. **Auto-Pay Incentives:** Provide a $2–$5/month bill credit to shift `Electronic check` payers (45.29% churn, $\text{OR} = 1.46$) to automated billing.
+4. **Auto-Pay Incentives:** Provide a \$2–\$5/month bill credit to shift `Electronic check` payers (45.29% churn, $\text{OR} = 1.47$) to automated billing.
 5. **Cost-Aware CRM Scoring with SHAP Reason Codes:** Deploy `xgb_best.joblib` with profit-calibrated thresholds ($\tau^* \in [0.055, 0.150]$) and top-3 SHAP Waterfall drivers.
