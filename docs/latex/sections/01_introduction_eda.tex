@@ -1,0 +1,128 @@
+\section{Introduction and Exploratory Data Analysis}
+
+\subsection{Introduction}
+Customer churn---the rate at which subscribers discontinue service contracts---represents one of the most critical revenue threats in the telecommunications sector. Because telecom markets in mature regions are heavily saturated, acquiring a new subscriber typically costs five to seven times more than retaining an existing customer through proactive service upgrades or targeted retention incentives~\cite{reichheld1990}. Consequently, telecommunications providers rely on predictive machine learning systems to identify at-risk accounts early, quantify behavioral churn drivers, and allocate finite retention budgets efficiently.
+
+This report documents the end-to-end design, implementation, and empirical evaluation of a Customer Churn Prediction system developed by Group 07 on the IBM Telco Customer Churn benchmark dataset~\cite{ibm_telco}. Following a strict matrix collaboration model across four members, the project enforces complete experimental reproducibility (\texttt{RANDOM\_STATE = 42}), zero data leakage across preprocessing, resampling, and threshold tuning, and transparent model explainability combining full-rank Logistic Regression Odds Ratios~\cite{hosmer2013} with SHapley Additive exPlanations (SHAP)~\cite{lundberg2017}.
+
+\subsection{Business Context and Team Organization}
+In subscription telecommunications, revenue stability depends on recurring monthly billing and multi-year customer tenure. Early-stage subscribers on month-to-month plans exhibit volatile retention behavior: if service quality, pricing, or technical support fails to meet expectations within the first few months, customers switch providers with zero contractual penalty. Conversely, retaining a subscriber past the first year substantially increases cumulative Customer Lifetime Value (LTV).
+
+To mirror an authentic engineering workflow, Group 07 structured responsibilities into a four-member Matrix Ownership model where each member owns one supervised learning algorithm alongside one core system module (Table~\ref{tab:team_matrix}).
+
+\begin{table}[htbp]
+\centering
+\caption{Group 07 Matrix Assignment and Deliverables}
+\label{tab:team_matrix}
+\small
+\begin{tabularx}{\textwidth}{|p{2.9cm}|p{2.9cm}|X|X|}
+\hline
+\textbf{Member} & \textbf{Algorithm Ownership} & \textbf{System Responsibility} & \textbf{Primary Deliverables} \\
+\hline
+Nguyễn Văn Ninh & XGBoost (Gradient Boosting) & Team Lead, System Integration, Evaluation, SHAP, Ch. 4 & \texttt{src/evaluate.py}, Notebook 04, Comparison \& SHAP charts \\
+\hline
+Đinh Tuấn Thành & Random Forest (Bagging) & Raw Data Auditing, EDA, Cleaning, Preprocessing & \texttt{src/preprocess.py}, Fixed train/test CSVs, Notebook 01, EDA charts \\
+\hline
+Dương Anh Đức & SVM (Linear \& RBF Kernel) & Imbalanced Learning (\texttt{imblearn}), SMOTE, Threshold Tuning & \texttt{src/imbalance.py}, Notebook 02, Imbalance \& Threshold charts \\
+\hline
+Phạm Lê An & Logistic Regression (Baseline + Odds Ratio) & Report \& Presentation Architecture & Notebook 03, Odds Ratio table, Report PDF/MD, Slide Outline \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Dataset Description and Data Quality Auditing}
+The study uses the IBM Telco Customer Churn dataset~\cite{ibm_telco} (\texttt{WA\_Fn-UseC\_-Telco-Customer-Churn.csv}), comprising \textbf{7,043 customer records} and \textbf{21 attributes} (1 identifier, 19 predictor attributes, and 1 binary target \texttt{Churn}). Of the 7,043 accounts, \textbf{5,174 (73.46\%)} remained active (\texttt{Churn = No}) and \textbf{1,869 (26.54\%)} churned (\texttt{Churn = Yes}), establishing a moderate class imbalance ratio of approximately $2.77 : 1$.
+
+Automated auditing in Notebook~01 uncovered four critical data-quality characteristics:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Hidden missing values in \texttt{TotalCharges}:} Although no explicit \texttt{NaN} tokens appear when loaded as raw strings, 11 records contain blank whitespace strings (\texttt{" "}) in \texttt{TotalCharges}. Cross-checking confirms that all 11 customers have \texttt{tenure == 0}, meaning they are newly onboarded first-month subscribers who have not yet accumulated cumulative charges. Converting \texttt{TotalCharges} via \texttt{pd.to\_numeric(..., errors='coerce')} and imputing those 11 records with \texttt{0.0} accurately preserves business semantics.
+    \item \textbf{Non-predictive identifier:} \texttt{customerID} is a unique string identifier carrying zero predictive signal and is dropped prior to modeling.
+    \item \textbf{Structural redundancy and collinearity:} All 1,526 customers with \texttt{InternetService == 'No'} carry the redundant label \texttt{'No internet service'} across six add-on columns (\texttt{OnlineSecurity}, \texttt{OnlineBackup}, \texttt{DeviceProtection}, \texttt{TechSupport}, \texttt{StreamingTV}, \texttt{StreamingMovies}), while all 682 customers with \texttt{PhoneService == 'No'} carry \texttt{'No phone service'} in \texttt{MultipleLines}. Consolidating these labels to \texttt{'No'} eliminates seven identical dummy columns after one-hot encoding, stabilizing linear coefficients and Odds Ratios.
+    \item \textbf{Post-ID identical service profiles:} After dropping \texttt{customerID}, 22 rows are exact full-row duplicates across predictors and label (40 rows duplicate across the 19 predictors), resulting in 7 exact Train--Test profile matches (13 feature-only matches). These correspond to independent first-month subscribers (\texttt{tenure = 1}) choosing identical starter plans rather than data-collection corruption, so they are retained to preserve genuine starter-tier prevalence and explicitly noted under Limitations (Section~\ref{sec:limitations}).
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{IBM Telco Dataset Schema and Feature Grouping}
+\label{tab:dataset_schema}
+\small
+\begin{tabularx}{\textwidth}{|p{2.8cm}|p{4.8cm}|X|}
+\hline
+\textbf{Attribute Group} & \textbf{Columns} & \textbf{Domain Notes \& Cleaning Action} \\
+\hline
+Identifier & \texttt{customerID} & Dropped before splitting; 7,043 unique IDs \\
+\hline
+Demographics & \texttt{gender}, \texttt{SeniorCitizen}, \texttt{Partner}, \texttt{Dependents} & \texttt{SeniorCitizen} (0/1) normalized to \texttt{No}/\texttt{Yes} for consistent binary encoding \\
+\hline
+Numeric Usage & \texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges} & 11 blank \texttt{TotalCharges} (\texttt{tenure == 0}) coerced and imputed to \texttt{0.0} \\
+\hline
+Core Services & \texttt{PhoneService}, \texttt{MultipleLines}, \texttt{InternetService} & \texttt{No phone service} consolidated to \texttt{No} in \texttt{MultipleLines} \\
+\hline
+Internet Add-ons & \texttt{OnlineSecurity}, \texttt{OnlineBackup}, \texttt{DeviceProtection}, \texttt{TechSupport}, \texttt{StreamingTV}, \texttt{StreamingMovies} & \texttt{No internet service} (1,526 rows) consolidated to \texttt{No} to prevent perfect multicollinearity \\
+\hline
+Contract \& Billing & \texttt{Contract}, \texttt{PaperlessBilling}, \texttt{PaymentMethod} & Key contractual and payment-channel predictors \\
+\hline
+Target & \texttt{Churn} & Mapped \texttt{Yes} $\to 1$ (1,869; 26.54\%), \texttt{No} $\to 0$ (5,174; 73.46\%) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Exploratory Data Analysis (EDA)}
+Visual and quantitative exploratory analysis was performed on the full raw dataset (prior to splitting, with no parameters fitted) to uncover empirical churn patterns. Figure~\ref{fig:eda_churn_dist} illustrates the overall class imbalance (73.46\% non-churn vs.\ 26.54\% churn).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{eda/churn_distribution.png}
+\caption{Overall target class distribution in the IBM Telco dataset ($n = 7{,}043$).}
+\label{fig:eda_churn_dist}
+\end{figure}
+
+Figure~\ref{fig:eda_categorical} highlights dramatic disparities in churn rates across categorical service and contract segments:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Contract duration:} Subscribers on \textbf{Month-to-month} contracts churn at \textbf{42.71\%}, nearly four times higher than \textbf{One year} contracts (\textbf{11.27\%}) and fifteen times higher than \textbf{Two year} contracts (\textbf{2.83\%}).
+    \item \textbf{Internet service type:} \textbf{Fiber optic} subscribers exhibit a \textbf{41.89\%} churn rate, more than double that of \textbf{DSL} (\textbf{18.96\%}) and five times that of customers with \textbf{No} internet service (\textbf{7.40\%}).
+    \item \textbf{Payment method:} Customers paying via \textbf{Electronic check} churn at \textbf{45.29\%}, whereas automated payment channels (\textbf{Bank transfer}: 16.71\%, \textbf{Credit card}: 15.24\%) and \textbf{Mailed check} (19.11\%) maintain substantially lower churn.
+    \item \textbf{Protective add-ons \& billing:} Customers lacking \textbf{OnlineSecurity} churn at \textbf{41.77\%} vs.\ \textbf{14.61\%} for subscribers with security enabled; similarly, those lacking \textbf{TechSupport} churn at \textbf{41.64\%} vs.\ \textbf{15.17\%} with support. \textbf{PaperlessBilling} users churn at \textbf{33.57\%} compared to \textbf{16.33\%} for paper-billed accounts.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{eda/churn_by_categorical.png}
+\caption{Empirical churn rate (\%) across six key categorical predictors.}
+\label{fig:eda_categorical}
+\end{figure}
+
+Figure~\ref{fig:eda_numeric} and Table~\ref{tab:eda_numeric} compare the numeric feature distributions between active and churned cohorts. Churned customers have markedly shorter tenure (median \textbf{10.0 months} vs.\ \textbf{38.0 months} for retained accounts) and higher monthly charges (median \textbf{\$79.65} vs.\ \textbf{\$64.43}). Pearson correlations (Figure~\ref{fig:eda_corr}) confirm that \texttt{tenure} exhibits the strongest negative linear correlation with churn ($r = -0.3522$), followed by \texttt{TotalCharges} ($r = -0.1983$, driven by tenure accumulation) and positive correlation for \texttt{MonthlyCharges} ($r = +0.1934$).
+
+\begin{table}[htbp]
+\centering
+\caption{Numeric Feature Statistics Stratified by Churn Status ($n = 7{,}043$)}
+\label{tab:eda_numeric}
+\begin{tabular}{|l|r|r|r|r|r|r|r|}
+\hline
+\textbf{Feature} & \multicolumn{3}{c|}{\textbf{Non-Churn ($n = 5{,}174$)}} & \multicolumn{3}{c|}{\textbf{Churn ($n = 1{,}869$)}} & \textbf{Corr.\ with} \\
+\cline{2-7}
+ & \textbf{Mean} & \textbf{Median} & \textbf{Std} & \textbf{Mean} & \textbf{Median} & \textbf{Std} & \textbf{Churn ($r$)} \\
+\hline
+\texttt{tenure} (months) & 37.57 & 38.00 & 24.11 & 17.98 & 10.00 & 19.53 & $-0.3522$ \\
+\hline
+\texttt{MonthlyCharges} (\$) & 61.27 & 64.43 & 31.09 & 74.44 & 79.65 & 24.67 & $+0.1934$ \\
+\hline
+\texttt{TotalCharges} (\$) & 2,549.91 & 1,679.53 & 2,329.95 & 1,531.80 & 703.55 & 1,890.82 & $-0.1983$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{eda/numeric_distributions.png}
+\caption{Density distributions of \texttt{tenure}, \texttt{MonthlyCharges}, and \texttt{TotalCharges} by churn class.}
+\label{fig:eda_numeric}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.56\textwidth]{eda/correlation_heatmap.png}
+\caption{Pearson correlation heatmap of numeric features and binary \texttt{Churn}.}
+\label{fig:eda_corr}
+\end{figure}

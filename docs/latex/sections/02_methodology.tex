@@ -1,0 +1,105 @@
+\section{Methodology, Preprocessing, and Imbalanced Data Handling}
+
+\subsection{Leak-Free System Architecture}
+A recurring flaw in applied churn studies is \emph{data leakage}---fitting feature scalers, encoders, oversamplers (such as SMOTE), or probability thresholds on the combined dataset before cross-validation or test evaluation. Because oversampling before cross-validation leaks near-duplicate minority neighbors across training and validation folds, it produces artificially inflated validation metrics that fail to generalize.
+
+To guarantee zero data leakage and 100\% reproducibility, the Group 07 architecture strictly isolates data splits and encapsulates all statistical transformations inside scikit-learn and \texttt{imbalanced-learn} pipelines. Table~\ref{tab:decision_leakage} summarizes the core architectural rationale.
+
+\begin{table}[htbp]
+\centering
+\caption{Architectural Design Decision: Zero-Leakage Pipeline}
+\label{tab:decision_leakage}
+\begin{tabular}{|>{\bfseries}p{1.8cm}|p{13.4cm}|}
+\hline
+Why & Fitting scalers or SMOTE globally before splitting allows validation and test statistics to contaminate training representations, invalidating cross-validation and threshold selection. \\
+\hline
+How & \texttt{src/preprocess.py} executes a fixed 80/20 stratified split (\texttt{5,634} train / \texttt{1,409} test, \texttt{random\_state=42}) before any fitting. All imputation, scaling, one-hot encoding, and optional SMOTE live inside \texttt{imblearn.pipeline.Pipeline}, evaluated with a single shared \texttt{get\_cv()} splitter. \\
+\hline
+What if & New algorithms or feature encoders are added later: plugging any scikit-learn estimator into \texttt{build\_model\_pipeline()} automatically preserves leak-free fold isolation without rewriting evaluation or CV logic. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Data Cleaning, Fixed Split, and ColumnTransformer}
+In \texttt{src/preprocess.py} (maintained by Đinh Tuấn Thành), deterministic row-level cleaning (\texttt{clean\_data}) runs prior to splitting because every rule operates independently on individual records without estimating dataset-wide parameters:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Drop \texttt{customerID} and coerce \texttt{TotalCharges} to numeric, filling the 11 \texttt{tenure == 0} blanks with \texttt{0.0}.
+    \item Map target \texttt{Churn} (\texttt{Yes} $\to 1$, \texttt{No} $\to 0$) and normalize \texttt{SeniorCitizen} to \texttt{Yes}/\texttt{No}.
+    \item Collapse \texttt{No internet service} and \texttt{No phone service} into \texttt{No}.
+    \item Retain the 19 cleaned raw business attributes without synthetic interaction ratios so that Logistic Regression Odds Ratios and XGBoost SHAP values map directly to actionable telecom attributes (while reserving feature engineering such as service counts for Future Work).
+\end{enumerate}
+
+After cleaning, \texttt{split\_and\_save\_data()} writes \texttt{data/processed/train.csv} (5,634 rows, 26.54\% churn) and \texttt{data/processed/test.csv} (1,409 rows, 26.54\% churn). All four team notebooks load these exact frozen splits. Inside each pipeline, \texttt{build\_preprocessor()} constructs an unfitted \texttt{ColumnTransformer} with \texttt{verbose\_feature\_names\_out=False}:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Numeric branch} (\texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges}): median imputation followed by \texttt{StandardScaler()}.
+    \item \textbf{Categorical branch} (16 remaining attributes): most-frequent imputation followed by \texttt{OneHotEncoder} (\texttt{drop='if\_binary'}, \texttt{handle\_unknown='ignore'}, \texttt{sparse\_output=False}), yielding \textbf{26 clean features} for regularized modeling and unbiased tree splits. For econometric Odds Ratio and Variance Inflation Factor (VIF) interpretation in Notebook~03~\cite{hosmer2013}, a dedicated full-rank encoder (\texttt{drop\_mode='first'}, \textbf{23 features}) establishes explicit reference categories across multi-level nominal attributes (\texttt{Contract}, \texttt{InternetService}, \texttt{PaymentMethod}), eliminating the dummy variable trap.
+\end{itemize}
+
+Listing~\ref{lst:preprocess} presents the row-level deterministic cleaning function implemented in \texttt{src/preprocess.py}.
+
+\begin{lstlisting}[float=htbp,caption={Core row-level data cleaning (\texttt{clean\_data}) in \texttt{src/preprocess.py}.},label={lst:preprocess}]
+def clean_data(df: pd.DataFrame) -> pd.DataFrame:
+    cleaned = df.copy()
+    if ID_COL in cleaned.columns:
+        cleaned = cleaned.drop(columns=[ID_COL])
+    cleaned["TotalCharges"] = pd.to_numeric(cleaned["TotalCharges"], errors="coerce").fillna(0.0)
+    if not pd.api.types.is_numeric_dtype(cleaned[TARGET_COL]):
+        cleaned[TARGET_COL] = cleaned[TARGET_COL].astype(str).str.strip().map({"Yes": 1, "No": 0}).astype(int)
+    if pd.api.types.is_numeric_dtype(cleaned["SeniorCitizen"]):
+        cleaned["SeniorCitizen"] = cleaned["SeniorCitizen"].map({1: "Yes", 0: "No"})
+    for col in INTERNET_SERVICE_COLS:
+        if col in cleaned.columns:
+            cleaned[col] = cleaned[col].replace({"No internet service": "No"})
+    if "MultipleLines" in cleaned.columns:
+        cleaned["MultipleLines"] = cleaned["MultipleLines"].replace({"No phone service": "No"})
+    return cleaned
+\end{lstlisting}
+
+\subsection{Imbalanced Data Handling and OOF Threshold Optimization}
+With only 26.54\% positive instances, a naive majority-class baseline (\texttt{DummyClassifier(strategy='most\_frequent')}) achieves \textbf{73.46\% Accuracy} while yielding \textbf{0.0000 Recall} and \textbf{0.0000 F1-Score} on actual churners. To address this bias rigorously without leakage, \texttt{src/imbalance.py} (maintained by Dương Anh Đức) implements three design pillars:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Shared Cross-Validation Splitter (\texttt{get\_cv}):} Returns \texttt{StratifiedKFold(n\_splits=5, shuffle=True, random\_state=42)}. Passing this identical splitter object to both \texttt{GridSearchCV}/\texttt{RandomizedSearchCV} and \texttt{cross\_val\_predict()} avoids a subtle scikit-learn pitfall where passing an integer \texttt{cv=5} disables shuffling (\texttt{shuffle=False}) and causes fold mismatch.
+    \item \textbf{Three Mutually Exclusive Strategies (Level 2 Comparison):} Each algorithm compares: (i) \emph{Original} imbalanced data; (ii) \emph{Cost-sensitive class weighting} (\texttt{class\_weight='balanced'} for LR, RF, SVM; \texttt{scale\_pos\_weight} $= n_{\text{neg}} / n_{\text{pos}} = 2.7686$ for XGBoost); and (iii) \emph{In-fold SMOTE}~\cite{chawla2002} placed strictly between \texttt{preprocess} and \texttt{model} inside \texttt{imblearn.pipeline.Pipeline}. We prohibit enabling SMOTE and class weighting simultaneously, and adopt an imbalanced strategy for Level~3 only when its 5-fold CV \texttt{average\_precision} improves over \emph{Original} by more than one Standard Error (1-SE parsimony rule).
+    \item \textbf{Out-of-Fold (OOF) Threshold Tuning (\texttt{find\_best\_threshold} \& \texttt{find\_cost\_optimal\_threshold}):} Because the default 0.50 cutoff is suboptimal under class imbalance or asymmetric retention economics, \texttt{find\_best\_threshold()} scans Train OOF probabilities ($\tau \in [0.10, 0.85]$) to maximize F1-Score, while \texttt{find\_cost\_optimal\_threshold()} maximizes expected net campaign profit ($\tau \in [0.02, 0.85]$). The test set is never inspected during threshold tuning.
+\end{enumerate}
+
+\begin{lstlisting}[float=htbp,caption={Leak-free pipeline assembly and Train OOF threshold optimizer in \texttt{src/imbalance.py}.},label={lst:imbalance}]
+def build_model_pipeline(estimator, preprocessor, use_smote: bool = False, random_state: int = RANDOM_STATE):
+    prep_clone = clone(preprocessor)
+    if use_smote:
+        return ImbPipeline([("preprocess", prep_clone), ("smote", SMOTE(random_state=random_state)), ("model", estimator)])
+    return Pipeline([("preprocess", prep_clone), ("model", estimator)])
+
+def find_best_threshold(estimator, X_train, y_train, cv=None, thresholds=None):
+    splitter = cv if cv is not None else get_cv()
+    grid = thresholds if thresholds is not None else np.linspace(0.10, 0.85, 151)
+    oof_scores = cross_val_predict(estimator, X_train, y_train, cv=splitter, method="predict_proba", n_jobs=-1)[:, 1]
+    # Scan grid on Train OOF predictions only; select tau maximizing F1-Score
+\end{lstlisting}
+
+\begin{table}[htbp]
+\centering
+\caption{Imbalanced Strategy Selection (1-SE Parsimony Rule) and OOF Thresholding}
+\label{tab:decision_imbalance}
+\begin{tabular}{|>{\bfseries}p{1.8cm}|p{13.4cm}|}
+\hline
+Why & Applying SMOTE to one-hot encoded categorical variables interpolates fractional values (e.g., $0.37$) between discrete states and alters base priors ($\approx 50\%$ vs.\ $26.54\%$), which inflates predicted probabilities and degrades calibration if adopted on trivial CV noise ($< 1\,\text{SE}$). \\
+\hline
+How & Every model evaluates \emph{Original}, \emph{Class Weight}, and \emph{in-fold SMOTE} via 5-fold CV \texttt{average\_precision} in Level~2, requiring a gain $> 1\,\text{SE}$ over \emph{Original} before switching strategies for Level~3. \\
+\hline
+What if & Synthetic resampling fails to beat \emph{Original} significantly (as observed across all four algorithms): retaining \emph{Original} preserves calibrated probabilities and lets Train OOF F1-optimal or Cost-optimal thresholding maximize operational utility without feature distortion. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Unified Evaluation Protocol}
+In \texttt{src/evaluate.py} (maintained by Nguyễn Văn Ninh), every experiment across all four notebooks is scored through \texttt{evaluate\_model()}, which computes all six required metrics (\texttt{Accuracy}, \texttt{Precision}, \texttt{Recall}, \texttt{F1-Score}, \texttt{ROC-AUC}, \texttt{PR-AUC}), renders a two-format Confusion Matrix (counts and row percentages) alongside ROC and Precision--Recall curves, and persists a structured JSON log. Crucially, \texttt{train\_time\_sec} measures a \textbf{single \texttt{.fit(X\_train, y\_train)} execution} of the final selected pipeline so training speeds are strictly comparable across algorithms, while hyperparameter search duration is logged separately in \texttt{tuning\_time\_sec}. All four final models are saved as complete fitted Pipelines (\texttt{results/models/\{lr,rf,svm,xgb\}\_best.joblib}).
+
+\subsection{Theoretical Foundations of Evaluated Algorithms}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Logistic Regression (Phạm Lê An)~\cite{hosmer2013}:} Models the log-odds of churn as a linear combination of predictors, $\ln\left(\frac{p}{1-p}\right) = \beta_0 + \mathbf{w}^\top \mathbf{x}$, regularized via $L_2$ penalty ($\frac{1}{2C}\|\mathbf{w}\|_2^2$). Under full-rank reference coding, each exponentiated weight $e^{\beta_j}$ yields an exact \textbf{Odds Ratio} relative to the reference category.
+    \item \textbf{Random Forest (Đinh Tuấn Thành)~\cite{breiman2001}:} An ensemble of $B$ decorrelated decision trees trained on bootstrap samples with random feature subsampling (\texttt{max\_features}) at each split. Averaging predicted probabilities reduces variance and captures nonlinear feature interactions without requiring monotonic feature scaling.
+    \item \textbf{Support Vector Machine (Dương Anh Đức)~\cite{cortes1995}:} Finds the maximum-margin hyperplane separating classes in either linear space or a reproducing kernel Hilbert space induced by the Radial Basis Function (RBF) kernel $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$, governed by soft-margin regularization $C$. During hyperparameter search, \texttt{probability=False} uses fast \texttt{decision\_function} scores; the winning model is refitted with 5-fold Platt scaling (\texttt{probability=True}) for calibrated OOF thresholding.
+    \item \textbf{XGBoost (Nguyễn Văn Ninh)~\cite{chen2016}:} A regularized gradient-boosted decision tree ensemble minimizing binary log-loss iteratively via second-order Taylor approximations, incorporating shrinkage (\texttt{learning\_rate}), tree depth constraints, row/column subsampling, and leaf weight regularization (\texttt{min\_child\_weight}).
+\end{itemize}

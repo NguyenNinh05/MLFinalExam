@@ -1,0 +1,30 @@
+{
+  "exp_id": "xgb_level2_scale_pos_weight",
+  "model_name": "XGBoost",
+  "author": "Nguyễn Văn Ninh",
+  "stage": "Level 2 - Imbalanced",
+  "strategy": "scale_pos_weight",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 0.063,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.758694,
+    "precision": 0.535714,
+    "recall": 0.681818,
+    "f1": 0.6,
+    "roc_auc": 0.819669,
+    "pr_auc": 0.61175
+  },
+  "confusion_matrix": {
+    "tn": 814,
+    "fp": 221,
+    "fn": 119,
+    "tp": 255
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/ninh_xgb_shap/xgb_level2_scale_pos_weight_cm.png",
+    "roc_pr_curves": "results/figures/ninh_xgb_shap/xgb_level2_scale_pos_weight_roc_pr.png"
+  }
+}

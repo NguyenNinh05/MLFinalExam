@@ -1,0 +1,184 @@
+{
+  "base_value_log_odds": -1.0411,
+  "base_prior_prob": 0.2609,
+  "top_15_global_shap": [
+    {
+      "feature": "Contract_Month-to-month",
+      "mean_abs_shap": 0.5901
+    },
+    {
+      "feature": "tenure",
+      "mean_abs_shap": 0.3648
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "mean_abs_shap": 0.2515
+    },
+    {
+      "feature": "MonthlyCharges",
+      "mean_abs_shap": 0.2484
+    },
+    {
+      "feature": "Contract_Two year",
+      "mean_abs_shap": 0.2137
+    },
+    {
+      "feature": "PaymentMethod_Electronic check",
+      "mean_abs_shap": 0.1852
+    },
+    {
+      "feature": "TotalCharges",
+      "mean_abs_shap": 0.1377
+    },
+    {
+      "feature": "PaperlessBilling_Yes",
+      "mean_abs_shap": 0.124
+    },
+    {
+      "feature": "OnlineSecurity_Yes",
+      "mean_abs_shap": 0.109
+    },
+    {
+      "feature": "StreamingMovies_Yes",
+      "mean_abs_shap": 0.0952
+    },
+    {
+      "feature": "InternetService_No",
+      "mean_abs_shap": 0.0913
+    },
+    {
+      "feature": "TechSupport_Yes",
+      "mean_abs_shap": 0.0713
+    },
+    {
+      "feature": "MultipleLines_Yes",
+      "mean_abs_shap": 0.0641
+    },
+    {
+      "feature": "StreamingTV_Yes",
+      "mean_abs_shap": 0.0609
+    },
+    {
+      "feature": "SeniorCitizen_Yes",
+      "mean_abs_shap": 0.0384
+    }
+  ],
+  "local_customers": [
+    {
+      "customer_num": 1,
+      "profile_type": "High-Risk True Churner",
+      "test_index": 1090,
+      "y_true": 1,
+      "pred_prob": 0.8846,
+      "tenure": 1,
+      "Contract": "Month-to-month",
+      "InternetService": "Fiber optic",
+      "PaymentMethod": "Electronic check",
+      "MonthlyCharges": 95.1,
+      "TotalCharges": 95.1,
+      "OnlineSecurity": "No",
+      "TechSupport": "No",
+      "base_value": -1.0411,
+      "top_shap_contributors": [
+        {
+          "feature": "tenure",
+          "raw_display_value": 1.0,
+          "shap_value": 0.7522
+        },
+        {
+          "feature": "Contract_Month-to-month",
+          "raw_display_value": 1.0,
+          "shap_value": 0.5906
+        },
+        {
+          "feature": "TotalCharges",
+          "raw_display_value": 95.1,
+          "shap_value": 0.2897
+        },
+        {
+          "feature": "InternetService_Fiber optic",
+          "raw_display_value": 1.0,
+          "shap_value": 0.2826
+        },
+        {
+          "feature": "MonthlyCharges",
+          "raw_display_value": 95.1,
+          "shap_value": 0.2712
+        },
+        {
+          "feature": "PaymentMethod_Electronic check",
+          "raw_display_value": 1.0,
+          "shap_value": 0.1833
+        },
+        {
+          "feature": "MultipleLines_Yes",
+          "raw_display_value": 1.0,
+          "shap_value": 0.117
+        },
+        {
+          "feature": "Contract_Two year",
+          "raw_display_value": 0.0,
+          "shap_value": 0.1106
+        }
+      ]
+    },
+    {
+      "customer_num": 2,
+      "profile_type": "Mixed-Signal Protected Non-Churner",
+      "test_index": 1316,
+      "y_true": 0,
+      "pred_prob": 0.0657,
+      "tenure": 52,
+      "Contract": "Two year",
+      "InternetService": "Fiber optic",
+      "PaymentMethod": "Credit card (automatic)",
+      "MonthlyCharges": 89.45,
+      "TotalCharges": 4577.75,
+      "OnlineSecurity": "No",
+      "TechSupport": "No",
+      "base_value": -1.0411,
+      "top_shap_contributors": [
+        {
+          "feature": "Contract_Month-to-month",
+          "raw_display_value": 0.0,
+          "shap_value": -0.8648
+        },
+        {
+          "feature": "Contract_Two year",
+          "raw_display_value": 1.0,
+          "shap_value": -0.6563
+        },
+        {
+          "feature": "tenure",
+          "raw_display_value": 52.0,
+          "shap_value": -0.2778
+        },
+        {
+          "feature": "InternetService_Fiber optic",
+          "raw_display_value": 1.0,
+          "shap_value": 0.215
+        },
+        {
+          "feature": "PaymentMethod_Electronic check",
+          "raw_display_value": 0.0,
+          "shap_value": -0.1523
+        },
+        {
+          "feature": "StreamingMovies_Yes",
+          "raw_display_value": 1.0,
+          "shap_value": 0.1257
+        },
+        {
+          "feature": "TotalCharges",
+          "raw_display_value": 4577.75,
+          "shap_value": -0.1231
+        },
+        {
+          "feature": "MonthlyCharges",
+          "raw_display_value": 89.45,
+          "shap_value": -0.1139
+        }
+      ]
+    }
+  ]
+}

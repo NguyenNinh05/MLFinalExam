@@ -1,0 +1,85 @@
+{
+  "n_rows": 7043,
+  "n_cols": 21,
+  "churn_counts": {
+    "No": 5174,
+    "Yes": 1869
+  },
+  "churn_rate_pct": 26.54,
+  "blank_total_charges_rows": 11,
+  "no_internet_service_rows": 1526,
+  "no_phone_service_rows": 682,
+  "categorical_churn_rates_pct": {
+    "Contract": {
+      "Month-to-month": 42.71,
+      "One year": 11.27,
+      "Two year": 2.83
+    },
+    "InternetService": {
+      "Fiber optic": 41.89,
+      "DSL": 18.96,
+      "No": 7.4
+    },
+    "PaymentMethod": {
+      "Electronic check": 45.29,
+      "Mailed check": 19.11,
+      "Bank transfer (automatic)": 16.71,
+      "Credit card (automatic)": 15.24
+    },
+    "TechSupport": {
+      "No": 41.64,
+      "Yes": 15.17,
+      "No internet service": 7.4
+    },
+    "OnlineSecurity": {
+      "No": 41.77,
+      "Yes": 14.61,
+      "No internet service": 7.4
+    },
+    "PaperlessBilling": {
+      "Yes": 33.57,
+      "No": 16.33
+    }
+  },
+  "numeric_summary_by_churn": {
+    "non_churn": {
+      "tenure": {
+        "mean": 37.57,
+        "median": 38.0,
+        "std": 24.11
+      },
+      "MonthlyCharges": {
+        "mean": 61.27,
+        "median": 64.43,
+        "std": 31.09
+      },
+      "TotalCharges": {
+        "mean": 2549.91,
+        "median": 1679.53,
+        "std": 2329.95
+      }
+    },
+    "churn": {
+      "tenure": {
+        "mean": 17.98,
+        "median": 10.0,
+        "std": 19.53
+      },
+      "MonthlyCharges": {
+        "mean": 74.44,
+        "median": 79.65,
+        "std": 24.67
+      },
+      "TotalCharges": {
+        "mean": 1531.8,
+        "median": 703.55,
+        "std": 1890.82
+      }
+    }
+  },
+  "correlation_with_churn": {
+    "tenure": -0.3522,
+    "MonthlyCharges": 0.1934,
+    "TotalCharges": -0.1983
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "exp_id": "lr_level3_tuned",
+  "model_name": "Logistic Regression",
+  "author": "Phạm Lê An",
+  "stage": "Level 3 - Tuned + Threshold",
+  "strategy": "Original + OOF Threshold",
+  "threshold": 0.33,
+  "used_predict_proba": true,
+  "train_time_sec": 0.0335,
+  "tuning_time_sec": 1.1518,
+  "metrics": {
+    "accuracy": 0.760823,
+    "precision": 0.536926,
+    "recall": 0.719251,
+    "f1": 0.614857,
+    "roc_auc": 0.842122,
+    "pr_auc": 0.63116
+  },
+  "confusion_matrix": {
+    "tn": 803,
+    "fp": 232,
+    "fn": 105,
+    "tp": 269
+  },
+  "best_params": {
+    "model__C": 5.0,
+    "model__solver": "liblinear"
+  },
+  "figures": {
+    "confusion_matrix": "results/figures/an_lr/lr_level3_tuned_cm.png",
+    "roc_pr_curves": "results/figures/an_lr/lr_level3_tuned_roc_pr.png"
+  }
+}

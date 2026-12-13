@@ -1,0 +1,30 @@
+{
+  "exp_id": "svm_level2_smote",
+  "model_name": "SVM",
+  "author": "Dương Anh Đức",
+  "stage": "Level 2 - Imbalanced",
+  "strategy": "SMOTE",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 4.9485,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.755855,
+    "precision": 0.529528,
+    "recall": 0.719251,
+    "f1": 0.609977,
+    "roc_auc": 0.823803,
+    "pr_auc": 0.594481
+  },
+  "confusion_matrix": {
+    "tn": 796,
+    "fp": 239,
+    "fn": 105,
+    "tp": 269
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/duc_svm/svm_level2_smote_cm.png",
+    "roc_pr_curves": "results/figures/duc_svm/svm_level2_smote_roc_pr.png"
+  }
+}

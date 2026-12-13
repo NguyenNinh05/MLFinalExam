@@ -1,0 +1,30 @@
+{
+  "exp_id": "lr_level1_baseline",
+  "model_name": "Logistic Regression",
+  "author": "Phạm Lê An",
+  "stage": "Level 1 - Baseline",
+  "strategy": "Original",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 0.035,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.804116,
+    "precision": 0.654088,
+    "recall": 0.55615,
+    "f1": 0.601156,
+    "roc_auc": 0.842422,
+    "pr_auc": 0.635874
+  },
+  "confusion_matrix": {
+    "tn": 925,
+    "fp": 110,
+    "fn": 166,
+    "tp": 208
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/an_lr/lr_level1_baseline_cm.png",
+    "roc_pr_curves": "results/figures/an_lr/lr_level1_baseline_roc_pr.png"
+  }
+}

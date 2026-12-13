@@ -1,0 +1,138 @@
+{
+  "n_bootstrap": 2000,
+  "random_state": 42,
+  "models": {
+    "Logistic Regression": {
+      "cv_pr_auc_mean": 0.661615,
+      "cv_pr_auc_std": 0.019132,
+      "cv_roc_auc_mean": 0.846292,
+      "cv_roc_auc_std": 0.012664,
+      "test_prevalence": 0.265436,
+      "mean_pred_prob": 0.267831,
+      "brier_score": 0.13813,
+      "log_loss": 0.420511,
+      "ece_10bin": 0.02582,
+      "bootstrap_95ci": {
+        "roc_auc": {
+          "low": 0.8184,
+          "high": 0.8633
+        },
+        "pr_auc": {
+          "low": 0.5754,
+          "high": 0.6841
+        },
+        "f1": {
+          "low": 0.5748,
+          "high": 0.6521
+        }
+      }
+    },
+    "Random Forest": {
+      "cv_pr_auc_mean": 0.665626,
+      "cv_pr_auc_std": 0.020234,
+      "cv_roc_auc_mean": 0.848196,
+      "cv_roc_auc_std": 0.010643,
+      "test_prevalence": 0.265436,
+      "mean_pred_prob": 0.266468,
+      "brier_score": 0.135918,
+      "log_loss": 0.416258,
+      "ece_10bin": 0.013088,
+      "bootstrap_95ci": {
+        "roc_auc": {
+          "low": 0.8217,
+          "high": 0.8657
+        },
+        "pr_auc": {
+          "low": 0.6012,
+          "high": 0.7061
+        },
+        "f1": {
+          "low": 0.5842,
+          "high": 0.6628
+        }
+      }
+    },
+    "SVM": {
+      "cv_pr_auc_mean": 0.654241,
+      "cv_pr_auc_std": 0.013444,
+      "cv_roc_auc_mean": 0.837093,
+      "cv_roc_auc_std": 0.012688,
+      "test_prevalence": 0.265436,
+      "mean_pred_prob": 0.270731,
+      "brier_score": 0.143247,
+      "log_loss": 0.441745,
+      "ece_10bin": 0.048246,
+      "bootstrap_95ci": {
+        "roc_auc": {
+          "low": 0.8062,
+          "high": 0.853
+        },
+        "pr_auc": {
+          "low": 0.5719,
+          "high": 0.6796
+        },
+        "f1": {
+          "low": 0.5721,
+          "high": 0.652
+        }
+      }
+    },
+    "XGBoost": {
+      "cv_pr_auc_mean": 0.669082,
+      "cv_pr_auc_std": 0.020337,
+      "cv_roc_auc_mean": 0.849243,
+      "cv_roc_auc_std": 0.011743,
+      "test_prevalence": 0.265436,
+      "mean_pred_prob": 0.266379,
+      "brier_score": 0.135277,
+      "log_loss": 0.414173,
+      "ece_10bin": 0.014794,
+      "bootstrap_95ci": {
+        "roc_auc": {
+          "low": 0.824,
+          "high": 0.8669
+        },
+        "pr_auc": {
+          "low": 0.6128,
+          "high": 0.7121
+        },
+        "f1": {
+          "low": 0.5902,
+          "high": 0.6713
+        }
+      }
+    }
+  },
+  "pairwise_bootstrap_pvalues": {
+    "Logistic Regression vs Random Forest": {
+      "roc_auc": 0.463,
+      "pr_auc": 0.054,
+      "f1": 0.276
+    },
+    "Logistic Regression vs SVM": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.555,
+      "f1": 0.923
+    },
+    "Logistic Regression vs XGBoost": {
+      "roc_auc": 0.241,
+      "pr_auc": 0.005,
+      "f1": 0.114
+    },
+    "Random Forest vs SVM": {
+      "roc_auc": 0.001,
+      "pr_auc": 0.009,
+      "f1": 0.312
+    },
+    "Random Forest vs XGBoost": {
+      "roc_auc": 0.376,
+      "pr_auc": 0.169,
+      "f1": 0.434
+    },
+    "SVM vs XGBoost": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.0,
+      "f1": 0.136
+    }
+  }
+}

@@ -1,0 +1,139 @@
+\section{Explainability, Business Impact, and Retention Strategy}
+
+\subsection{Global SHAP Explainability vs.\ Full-Rank Logistic Regression Odds Ratios}
+To translate predictive accuracy into transparent business interventions, we computed TreeSHAP values (\texttt{shap.TreeExplainer})~\cite{lundberg2017} over the 1,409 Test records using the calibrated tuned XGBoost (\emph{Original}) model, whose prior expectation equals $E[f(X)] = -1.0411$ (baseline churn probability $26.09\%$, matching the true $26.54\%$ prevalence). For linear attribution, Notebook~03 re-fitted the tuned Logistic Regression model using full-rank reference coding (\texttt{drop\_mode='first'}) so multi-category odds ratios remain strictly identifiable against explicit baseline categories (\texttt{Month-to-month} for Contract, \texttt{DSL} for InternetService, and \texttt{Bank transfer (automatic)} for PaymentMethod)~\cite{hosmer2013}.
+
+Figure~\ref{fig:shap_global} presents the global SHAP Beeswarm and Mean $|\text{SHAP}|$ bar importance plots. Contract structure and customer tenure dominate predictions: \texttt{Contract\_Month-to-month} ranks first globally (mean $|\text{SHAP}| = 0.5901$), followed by \texttt{tenure} ($0.3648$), \texttt{InternetService\_Fiber optic} ($0.2515$), \texttt{MonthlyCharges} ($0.2484$), \texttt{Contract\_Two year} ($0.2137$), and \texttt{PaymentMethod\_Electronic check} ($0.1852$). The Beeswarm color gradient confirms monotonic domain behavior: active \texttt{Contract\_Month-to-month}, \texttt{InternetService\_Fiber optic}, and \texttt{PaymentMethod\_Electronic check} flags push SHAP log-odds strongly positive (toward churn), whereas long \texttt{tenure}, \texttt{Contract\_Two year}, and \texttt{OnlineSecurity\_Yes} push predictions negative (toward retention).
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.52\textwidth}
+    \includegraphics[width=\textwidth]{ninh_xgb_shap/shap_summary_beeswarm.png}
+    \caption{SHAP Summary Plot (Beeswarm)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.46\textwidth}
+    \includegraphics[width=\textwidth]{ninh_xgb_shap/shap_bar_importance.png}
+    \caption{Mean $|\text{SHAP}|$ Bar Importance}
+\end{subfigure}
+\caption{Global XGBoost SHAP explanations over the 1,409 Test records (Top 15 features).}
+\label{fig:shap_global}
+\end{figure}
+
+Figure~\ref{fig:lr_or} and Table~\ref{tab:shap_vs_or} cross-check XGBoost SHAP rankings against the full-rank Logistic Regression Odds Ratios and Variance Inflation Factors (\texttt{lr\_vif.csv}):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{True risk accelerators under reference coding:} \texttt{InternetService\_Fiber optic} shows the largest linear Odds Ratio ($\beta = +1.5523$, $\text{OR} = 4.72$) relative to \texttt{DSL}, alongside \texttt{PaperlessBilling\_Yes} ($\text{OR} = 1.45$) and \texttt{PaymentMethod\_Electronic check} ($\beta = +0.3797$, $\text{OR} = 1.46$, $\text{VIF} = 1.97$ vs.\ \texttt{Bank transfer}), reconciling 100\% with EDA ($45.29\%$ vs.\ $16.71\%$) and SHAP without dummy-variable-trap artifacts.
+    \item \textbf{Retention anchors:} Each standard-deviation increase in \texttt{tenure} reduces churn odds by nearly three-quarters ($\beta = -1.2907$, $\text{OR} = 0.28$), while \texttt{Contract\_One year} ($\text{OR} = 0.50$), \texttt{Contract\_Two year} ($\text{OR} = 0.26$), \texttt{OnlineSecurity\_Yes} ($\text{OR} = 0.76$), and \texttt{TechSupport\_Yes} ($\text{OR} = 0.80$) consistently anchor retention across both paradigms.
+    \item \textbf{Multicollinearity audit (VIF):} Direct calculation on the full-rank training matrix reveals $\text{VIF}(\texttt{MonthlyCharges}) = \mathbf{861.91}$ ($R^2 = 0.99884$) because monthly price is nearly a deterministic linear sum of subscribed core and add-on services, alongside $\text{VIF}(\texttt{TotalCharges}) = \mathbf{11.00}$ ($R^2 = 0.90905$ with $\text{tenure} \times \text{MonthlyCharges}$). Conditioning on all service indicators flips linear signs on \texttt{MonthlyCharges} ($\beta = -0.9175$) and \texttt{TotalCharges} ($\beta = +0.5707$), whereas tree splits in XGBoost SHAP preserve marginal directionality without coefficient inversion.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{an_lr/lr_odds_ratio.png}
+\caption{Full-rank Logistic Regression coefficients ($\beta$) and Odds Ratios ($e^\beta$) with \texttt{drop='first'} reference baselines.}
+\label{fig:lr_or}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-Check Between Top 10 Global XGBoost SHAP Drivers and Full-Rank Logistic Regression Odds Ratios}
+\label{tab:shap_vs_or}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{|p{4.15cm}|r|r|r|r|X|}
+\hline
+\textbf{Feature} & \textbf{Mean $|\text{SHAP}|$} & \textbf{LR $\beta$} & \textbf{LR OR} & \textbf{VIF} & \textbf{Reference / Diagnostic Note} \\
+\hline
+\texttt{Contract\_Month-to-month} & 0.5901 & Ref. & 1.00 & --- & Reference (\texttt{Two year} $\text{OR} = 0.26$) \\
+\texttt{tenure} (standardized) & 0.3648 & $-1.2907$ & 0.28 & 7.64 & Strongly reduces churn risk \\
+\texttt{InternetService\_Fiber optic} & 0.2515 & $+1.5523$ & 4.72 & 147.79 & vs.\ \texttt{DSL}; strongly increases churn \\
+\texttt{MonthlyCharges} (std.) & 0.2484 & $-0.9175$ & 0.40 & 861.91 & Sign inverted by extreme VIF \\
+\texttt{Contract\_Two year} & 0.2137 & $-1.3653$ & 0.26 & 2.64 & vs.\ \texttt{Month-to-month}; strong retention \\
+\texttt{PaymentMethod\_Electronic check} & 0.1852 & $+0.3797$ & 1.46 & 1.97 & vs.\ \texttt{Bank transfer}; full consensus \\
+\texttt{TotalCharges} (standardized) & 0.1377 & $+0.5707$ & 1.77 & 11.00 & Collinear with $\text{tenure} \times \text{Monthly}$ \\
+\texttt{PaperlessBilling\_Yes} & 0.1240 & $+0.3700$ & 1.45 & 1.21 & Increases churn risk \\
+\texttt{OnlineSecurity\_Yes} & 0.1090 & $-0.2764$ & 0.76 & 6.38 & Reduces churn risk \\
+\texttt{StreamingMovies\_Yes} & 0.0952 & $+0.5208$ & 1.68 & 24.01 & Increases churn risk \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Local SHAP Waterfall Case Studies}
+To demonstrate bidirectional explainability in human-readable units (\texttt{tenure} in months, charges in USD), Figure~\ref{fig:shap_local} contrasts two Test subscribers explained from the calibrated base expectation $E[f(X)] = -1.0411$ ($26.09\%$ prior):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Customer \#1 --- High-Risk True Churner (Test Index 1090, $P(\text{Churn}) = 0.8846$):} A brand-new subscriber (\texttt{tenure = 1} month, \texttt{MonthlyCharges = \$95.10}, \texttt{TotalCharges = \$95.10}) on a \texttt{Month-to-month} \texttt{Fiber optic} plan using \texttt{Electronic check} without \texttt{OnlineSecurity} or \texttt{TechSupport}. Short tenure ($+0.7522$), \texttt{Month-to-month} billing ($+0.5906$), \texttt{TotalCharges} ($+0.2897$), \texttt{Fiber optic} ($+0.2826$), high \texttt{MonthlyCharges} ($+0.2712$), and \texttt{Electronic check} ($+0.1833$) push the log-odds from $-1.0411$ up to $f(x) = +2.036$.
+    \item \textbf{Customer \#2 --- Mixed-Signal Protected Non-Churner (Test Index 1316, $P(\text{Churn}) = 0.0657$):} A Fiber optic subscriber (\texttt{MonthlyCharges = \$89.45}) lacking \texttt{OnlineSecurity} and \texttt{TechSupport}, which push churn risk upward (\texttt{Fiber optic} $+0.2150$, \texttt{StreamingMovies} $+0.1257$, missing \texttt{OnlineSecurity} $+0.088$). However, not being Month-to-month ($-0.8648$), holding a \texttt{Two year} contract ($-0.6563$), \texttt{tenure = 52} months ($-0.2778$), automatic credit-card billing ($-0.1523$), and \texttt{TotalCharges = \$4,577.75} ($-0.1231$) pull the log-odds strongly negative to $f(x) = -2.654$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\textwidth]{ninh_xgb_shap/shap_waterfall_customer1.png}
+    \caption{Customer \#1: High-Risk Churner ($P = 0.885$)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\textwidth]{ninh_xgb_shap/shap_waterfall_customer2.png}
+    \caption{Customer \#2: Protected Non-Churner ($P = 0.066$)}
+\end{subfigure}
+\caption{Local SHAP Waterfall plots with original unscaled units contrasting positive risk push and negative retention pull.}
+\label{fig:shap_local}
+\end{figure}
+
+\subsection{High-Risk Customer Persona and Cost-Optimal OOF Cost--Benefit Analysis}
+Synthesizing EDA, full-rank Odds Ratios, and SHAP converges on a clear \textbf{High-Risk Churn Persona}: an early-tenure customer ($< 12$ months) subscribed to \textbf{Month-to-month} billing and \textbf{Fiber optic} internet with high monthly charges ($>\$75$), paying manually via \textbf{Electronic check}, and lacking protective add-ons (\textbf{OnlineSecurity} and \textbf{TechSupport}).
+
+For business evaluation on the 1,409 Test subscribers (374 churners), Table~\ref{tab:cost_benefit} compares all models under an outreach/incentive cost $c = \mathbf{\$20}$ per targeted subscriber ($\text{TP} + \text{FP}$) and 12-month retained $\text{LTV} = \mathbf{\$500}$ per saved churner at 30\%, 50\%, and 100\% campaign save rates $r$. Crucially, maximizing F1-Score alone can be suboptimal financially: when $\text{LTV}/c = 25{:}1$, the theoretical Bayes break-even probability is
+\[
+p^* = \frac{c}{r \cdot \text{LTV}} = \begin{cases} 0.1333 & \text{if } r = 30\%, \\ 0.0800 & \text{if } r = 50\%. \end{cases}
+\]
+Because F1-tuned thresholds ($\tau \in [0.250, 0.365]$) lie well above $p^*$, naive universal outreach (\textbf{Target-All}: sending incentives to all 1,409 subscribers, netting \textbf{\$65,320} at $r=50\%$) actually beats every F1-thresholded ML model (\$56,240--\$57,230) at moderate save rates! Applying \texttt{find\_cost\_optimal\_threshold()} strictly on calibrated XGBoost Train OOF scores resolves this paradox cleanly: at $r = 30\%$ ($\tau^* = 0.150$), net benefit rises to \textbf{\$35,530} (\textbf{+\$7,610} over Target-All); at $r = 50\%$ ($\tau^* = 0.055$), net benefit reaches \textbf{\$71,030} (\textbf{+\$5,710} over Target-All and \textbf{+\$14,610} over F1-XGBoost), capturing 365 of 374 churners while excluding 389 low-risk loyal accounts.
+
+\begin{table}[htbp]
+\centering
+\caption{Comprehensive Test-Set Cost--Benefit Comparison (\$20 Offer Cost per Flagged Account; \$500 Retained LTV)}
+\label{tab:cost_benefit}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabularx}{\textwidth}{|X|r|r|r|r|r|r|r|r|}
+\hline
+\textbf{Targeting Strategy} & \textbf{Thr.} & \textbf{TP} & \textbf{FP} & \textbf{Cost (\$)} & \textbf{Net @30\%} & \textbf{Net @50\%} & \textbf{Net @100\%} & \textbf{ROI @50\%} \\
+\hline
+Best Baseline (LR) & 0.500 & 208 & 110 & 6,360 & 24,840 & 45,640 & 97,640 & 717.6\% \\
+Tuned RF (F1 OOF) & 0.360 & 262 & 201 & 9,260 & 30,040 & 56,240 & 121,740 & 607.3\% \\
+Tuned XGBoost (F1 OOF) & 0.365 & 262 & 192 & 9,080 & 30,220 & 56,420 & 121,920 & 621.4\% \\
+Tuned SVM (F1 OOF) & 0.250 & 265 & 224 & 9,780 & 29,970 & 56,470 & 122,720 & 577.4\% \\
+Tuned LR (F1 OOF) & 0.330 & 269 & 232 & 10,020 & 30,330 & 57,230 & 124,480 & 571.2\% \\
+\hline
+Target-All (No ML Baseline) & --- & 374 & 1,035 & 28,180 & 27,920 & 65,320 & 158,820 & 231.8\% \\
+\hline
+XGBoost Cost-Opt (@30\% OOF) & 0.150 & 339 & 427 & 15,320 & \textbf{35,530} & 69,430 & 154,180 & 453.2\% \\
+XGBoost Cost-Opt (@50\% OOF) & 0.055 & 365 & 646 & 20,220 & 34,530 & \textbf{71,030} & \textbf{162,280} & 351.3\% \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Actionable Retention Recommendations}
+Grounded directly in empirical SHAP and full-rank Odds Ratio findings, Group 07 proposes five targeted retention initiatives:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{90-Day Early Onboarding \& Loyalty Migration:} Target Month-to-month subscribers with $\text{tenure} \le 6$ months (SHAP risk up to $+0.75$) using graduated contract-conversion offers (discounted 12-month lock-in with first-month waiver), addressing the 42.71\% vs.\ 11.27\% churn gap between monthly and annual contracts.
+    \item \textbf{Fiber Optic Value \& Service-Quality Audit:} Because Fiber optic exhibits a 41.89\% churn rate and $\text{OR} = 4.72$ vs.\ DSL, conduct proactive QoS diagnostics and price-tier alignment for high-bill fiber accounts ($>\$80$/month) showing rising support tickets or early churn risk.
+    \item \textbf{Security \& Tech Support Bundling Trial:} Customers without OnlineSecurity (41.77\% churn) or TechSupport (41.64\% churn) churn nearly three times faster than protected users. Offering a complimentary 3-month trial increases switching costs and ecosystem stickiness ($\text{OR} = 0.76$ and $0.80$).
+    \item \textbf{Auto-Pay Migration Incentives:} Electronic check users churn at 45.29\% ($\text{OR} = 1.46$ vs.\ Bank transfer) compared to 15.24\%--16.71\% for automatic payments. Offer a small recurring monthly bill credit (\$2--\$5/month) to incentivize migration to automated billing.
+    \item \textbf{Cost-Aware CRM Risk Scoring with SHAP Reason Codes:} Deploy the calibrated \texttt{xgb\_best.joblib} pipeline using profit-aligned OOF cutoffs ($\tau^* \in [0.055, 0.150]$ when budget allows broad outreach, or $\tau_{\text{F1}} = 0.365$ under strict capacity caps) with top-3 SHAP Waterfall drivers surfaced in agent dashboards.
+\end{enumerate}
+
+\subsection{Limitations and Threats to Validity}
+\label{sec:limitations}
+To maintain rigorous scientific transparency, four methodological constraints must be noted:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Absence of calendar timestamps:} The IBM Telco snapshot lacks signup or cancellation dates, requiring a random stratified split rather than out-of-time temporal validation.
+    \item \textbf{Post-ID identical starter profiles:} Dropping \texttt{customerID} exposes 22 exact full-row duplicates across the dataset (7 matching exact Train--Test feature-label pairs), corresponding to first-month accounts selecting identical plan tiers. While retained as valid independent subscribers, future production pipelines should monitor deduplicated validation sensitivity.
+    \item \textbf{Severe predictor collinearity in linear models:} \texttt{MonthlyCharges} exhibits $\text{VIF} = 861.91$ due to additive billing structure, inverting its partial LR coefficient sign when service flags are included. Interpretive linear claims must therefore rely on reference-coded specifications and cross-verification against tree-based SHAP.
+    \item \textbf{Illustrative financial parameters:} Campaign offer costs (\$20), LTV (\$500), and save rates (30\%--100\%) are stylized uniform constants; real deployments should incorporate customer-specific CLV and uplift modeling (treatment effect of incentives rather than raw churn propensity).
+\end{enumerate}
+
+\subsection{Conclusion and Future Work}
+Group 07 delivered a fully reproducible, zero-leakage churn prediction system comparing Logistic Regression, Random Forest, SVM, and XGBoost across three progressive experimental levels. Guided by the 1-SE parsimony rule, tuned \textbf{XGBoost} (\emph{Original} + OOF threshold $\tau = 0.365$) achieved top balanced performance across \textbf{F1-Score (0.6329)}, \textbf{ROC-AUC (0.8465)}, \textbf{PR-AUC (0.6646)}, and \textbf{Brier Score (0.1353)}, closely followed by Random Forest (\textbf{0.6260 F1}, \textbf{0.8448 ROC-AUC}) and Logistic Regression (\textbf{0.8421 ROC-AUC} in \textbf{0.0335s}). Furthermore, embedding profit maximization directly into Train OOF thresholding resolves the break-even targeting paradox against universal outreach.
+
+\textbf{Future Work:} (1) Evaluate engineered domain features such as \texttt{NumAddOnServices}, \texttt{ChargePerTenureMonth}, and orthogonalized billing residuals; (2) benchmark LightGBM and CatBoost with native categorical split handling; and (3) combine churn propensity with causal uplift models ($E[\text{LTV} \mid \text{do}(\text{Offer})] - E[\text{LTV} \mid \text{No Offer}]$) inside production retention campaigns.

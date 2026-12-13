@@ -1,0 +1,30 @@
+{
+  "exp_id": "xgb_level1_baseline",
+  "model_name": "XGBoost",
+  "author": "Nguyễn Văn Ninh",
+  "stage": "Level 1 - Baseline",
+  "strategy": "Original",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 0.1185,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.779986,
+    "precision": 0.600629,
+    "recall": 0.510695,
+    "f1": 0.552023,
+    "roc_auc": 0.822661,
+    "pr_auc": 0.621008
+  },
+  "confusion_matrix": {
+    "tn": 908,
+    "fp": 127,
+    "fn": 183,
+    "tp": 191
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/ninh_xgb_shap/xgb_level1_baseline_cm.png",
+    "roc_pr_curves": "results/figures/ninh_xgb_shap/xgb_level1_baseline_roc_pr.png"
+  }
+}

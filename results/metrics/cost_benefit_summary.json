@@ -1,0 +1,242 @@
+{
+  "assumptions": {
+    "test_set_size": 1409,
+    "total_actual_churners": 374,
+    "offer_cost_usd": 20.0,
+    "retained_ltv_usd": 500.0
+  },
+  "models": [
+    {
+      "label": "Best Baseline (Logistic Regression)",
+      "model_name": "Logistic Regression",
+      "threshold": 0.5,
+      "threshold_note": "Default 0.50",
+      "tp": 208,
+      "fp": 110,
+      "fn": 166,
+      "tn": 925,
+      "targeted_customers": 318,
+      "campaign_cost_usd": 6360.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 31200.0,
+          "net_benefit_usd": 24840.0,
+          "roi_pct": 390.6
+        },
+        "save_50pct": {
+          "gross_saved_usd": 52000.0,
+          "net_benefit_usd": 45640.0,
+          "roi_pct": 717.6
+        },
+        "save_100pct": {
+          "gross_saved_usd": 104000.0,
+          "net_benefit_usd": 97640.0,
+          "roi_pct": 1535.2
+        }
+      }
+    },
+    {
+      "label": "Tuned Logistic Regression (F1 OOF Thr.)",
+      "model_name": "Logistic Regression",
+      "threshold": 0.33,
+      "threshold_note": "Train OOF Max-F1",
+      "tp": 269,
+      "fp": 232,
+      "fn": 105,
+      "tn": 803,
+      "targeted_customers": 501,
+      "campaign_cost_usd": 10020.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 40350.0,
+          "net_benefit_usd": 30330.0,
+          "roi_pct": 302.7
+        },
+        "save_50pct": {
+          "gross_saved_usd": 67250.0,
+          "net_benefit_usd": 57230.0,
+          "roi_pct": 571.2
+        },
+        "save_100pct": {
+          "gross_saved_usd": 134500.0,
+          "net_benefit_usd": 124480.0,
+          "roi_pct": 1242.3
+        }
+      }
+    },
+    {
+      "label": "Tuned Random Forest (F1 OOF Thr.)",
+      "model_name": "Random Forest",
+      "threshold": 0.36,
+      "threshold_note": "Train OOF Max-F1",
+      "tp": 262,
+      "fp": 201,
+      "fn": 112,
+      "tn": 834,
+      "targeted_customers": 463,
+      "campaign_cost_usd": 9260.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 39300.0,
+          "net_benefit_usd": 30040.0,
+          "roi_pct": 324.4
+        },
+        "save_50pct": {
+          "gross_saved_usd": 65500.0,
+          "net_benefit_usd": 56240.0,
+          "roi_pct": 607.3
+        },
+        "save_100pct": {
+          "gross_saved_usd": 131000.0,
+          "net_benefit_usd": 121740.0,
+          "roi_pct": 1314.7
+        }
+      }
+    },
+    {
+      "label": "Tuned SVM (F1 OOF Thr.)",
+      "model_name": "SVM",
+      "threshold": 0.25,
+      "threshold_note": "Train OOF Max-F1",
+      "tp": 265,
+      "fp": 224,
+      "fn": 109,
+      "tn": 811,
+      "targeted_customers": 489,
+      "campaign_cost_usd": 9780.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 39750.0,
+          "net_benefit_usd": 29970.0,
+          "roi_pct": 306.4
+        },
+        "save_50pct": {
+          "gross_saved_usd": 66250.0,
+          "net_benefit_usd": 56470.0,
+          "roi_pct": 577.4
+        },
+        "save_100pct": {
+          "gross_saved_usd": 132500.0,
+          "net_benefit_usd": 122720.0,
+          "roi_pct": 1254.8
+        }
+      }
+    },
+    {
+      "label": "Tuned XGBoost (F1 OOF Thr.)",
+      "model_name": "XGBoost",
+      "threshold": 0.365,
+      "threshold_note": "Train OOF Max-F1",
+      "tp": 262,
+      "fp": 192,
+      "fn": 112,
+      "tn": 843,
+      "targeted_customers": 454,
+      "campaign_cost_usd": 9080.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 39300.0,
+          "net_benefit_usd": 30220.0,
+          "roi_pct": 332.8
+        },
+        "save_50pct": {
+          "gross_saved_usd": 65500.0,
+          "net_benefit_usd": 56420.0,
+          "roi_pct": 621.4
+        },
+        "save_100pct": {
+          "gross_saved_usd": 131000.0,
+          "net_benefit_usd": 121920.0,
+          "roi_pct": 1342.7
+        }
+      }
+    },
+    {
+      "label": "Target-All (No ML Baseline)",
+      "model_name": "None",
+      "threshold": null,
+      "threshold_note": "Universal Outreach",
+      "tp": 374,
+      "fp": 1035,
+      "fn": 0,
+      "tn": 0,
+      "targeted_customers": 1409,
+      "campaign_cost_usd": 28180.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 56100.0,
+          "net_benefit_usd": 27920.0,
+          "roi_pct": 99.1
+        },
+        "save_50pct": {
+          "gross_saved_usd": 93500.0,
+          "net_benefit_usd": 65320.0,
+          "roi_pct": 231.8
+        },
+        "save_100pct": {
+          "gross_saved_usd": 187000.0,
+          "net_benefit_usd": 158820.0,
+          "roi_pct": 563.6
+        }
+      }
+    },
+    {
+      "label": "Tuned XGBoost (Cost-Optimal OOF @ 30% Save)",
+      "model_name": "XGBoost",
+      "threshold": 0.15,
+      "threshold_note": "Train OOF Cost-Opt (p*=0.133)",
+      "tp": 339,
+      "fp": 427,
+      "fn": 35,
+      "tn": 608,
+      "targeted_customers": 766,
+      "campaign_cost_usd": 15320.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 50850.0,
+          "net_benefit_usd": 35530.0,
+          "roi_pct": 231.9
+        },
+        "save_50pct": {
+          "gross_saved_usd": 84750.0,
+          "net_benefit_usd": 69430.0,
+          "roi_pct": 453.2
+        },
+        "save_100pct": {
+          "gross_saved_usd": 169500.0,
+          "net_benefit_usd": 154180.0,
+          "roi_pct": 1006.4
+        }
+      }
+    },
+    {
+      "label": "Tuned XGBoost (Cost-Optimal OOF @ 50% Save)",
+      "model_name": "XGBoost",
+      "threshold": 0.055,
+      "threshold_note": "Train OOF Cost-Opt (p*=0.080)",
+      "tp": 365,
+      "fp": 646,
+      "fn": 9,
+      "tn": 389,
+      "targeted_customers": 1011,
+      "campaign_cost_usd": 20220.0,
+      "scenarios": {
+        "save_30pct": {
+          "gross_saved_usd": 54750.0,
+          "net_benefit_usd": 34530.0,
+          "roi_pct": 170.8
+        },
+        "save_50pct": {
+          "gross_saved_usd": 91250.0,
+          "net_benefit_usd": 71030.0,
+          "roi_pct": 351.3
+        },
+        "save_100pct": {
+          "gross_saved_usd": 182500.0,
+          "net_benefit_usd": 162280.0,
+          "roi_pct": 802.6
+        }
+      }
+    }
+  ]
+}

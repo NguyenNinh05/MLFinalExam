@@ -1,0 +1,36 @@
+{
+  "exp_id": "rf_level3_tuned",
+  "model_name": "Random Forest",
+  "author": "Đinh Tuấn Thành",
+  "stage": "Level 3 - Tuned + Threshold",
+  "strategy": "Original + OOF Threshold",
+  "threshold": 0.36,
+  "used_predict_proba": true,
+  "train_time_sec": 0.2031,
+  "tuning_time_sec": 12.5236,
+  "metrics": {
+    "accuracy": 0.777857,
+    "precision": 0.565875,
+    "recall": 0.700535,
+    "f1": 0.626045,
+    "roc_auc": 0.844801,
+    "pr_auc": 0.655695
+  },
+  "confusion_matrix": {
+    "tn": 834,
+    "fp": 201,
+    "fn": 112,
+    "tp": 262
+  },
+  "best_params": {
+    "model__n_estimators": 200,
+    "model__min_samples_split": 15,
+    "model__min_samples_leaf": 6,
+    "model__max_features": "sqrt",
+    "model__max_depth": 8
+  },
+  "figures": {
+    "confusion_matrix": "results/figures/thanh_rf/rf_level3_tuned_cm.png",
+    "roc_pr_curves": "results/figures/thanh_rf/rf_level3_tuned_roc_pr.png"
+  }
+}

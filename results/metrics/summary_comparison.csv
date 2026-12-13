@@ -1,0 +1,17 @@
+exp_id,model_name,author,stage,strategy,threshold,accuracy,precision,recall,f1,roc_auc,pr_auc,train_time_sec,tuning_time_sec,tn,fp,fn,tp
+lr_level1_baseline,Logistic Regression,Phạm Lê An,Level 1 - Baseline,Original,0.5,0.804116,0.654088,0.55615,0.601156,0.842422,0.635874,0.035,,925,110,166,208
+lr_level2_class_weight,Logistic Regression,Phạm Lê An,Level 2 - Imbalanced,class_weight=balanced,0.5,0.738822,0.505155,0.786096,0.615063,0.841796,0.634125,0.0361,,747,288,80,294
+lr_level2_smote,Logistic Regression,Phạm Lê An,Level 2 - Imbalanced,SMOTE,0.5,0.738822,0.505068,0.799465,0.619048,0.84011,0.629458,0.0749,,742,293,75,299
+lr_level3_tuned,Logistic Regression,Phạm Lê An,Level 3 - Tuned + Threshold,Original + OOF Threshold,0.33,0.760823,0.536926,0.719251,0.614857,0.842122,0.63116,0.0335,1.1518,803,232,105,269
+rf_level1_baseline,Random Forest,Đinh Tuấn Thành,Level 1 - Baseline,Original,0.5,0.789922,0.625806,0.518717,0.567251,0.825556,0.622652,0.1251,,919,116,180,194
+rf_level2_class_weight,Random Forest,Đinh Tuấn Thành,Level 2 - Imbalanced,class_weight=balanced,0.5,0.788502,0.625,0.508021,0.560472,0.825098,0.61657,0.1236,,921,114,184,190
+rf_level2_smote,Random Forest,Đinh Tuấn Thành,Level 2 - Imbalanced,SMOTE,0.5,0.780696,0.587601,0.582888,0.585235,0.82458,0.59768,0.1984,,882,153,156,218
+rf_level3_tuned,Random Forest,Đinh Tuấn Thành,Level 3 - Tuned + Threshold,Original + OOF Threshold,0.36,0.777857,0.565875,0.700535,0.626045,0.844801,0.655695,0.2031,12.5236,834,201,112,262
+svm_level1_baseline,SVM,Dương Anh Đức,Level 1 - Baseline,Original (RBF),0.5,0.793471,0.660232,0.457219,0.540284,0.80019,0.621084,2.0927,,947,88,203,171
+svm_level2_class_weight,SVM,Dương Anh Đức,Level 2 - Imbalanced,class_weight=balanced,0.5,0.784954,0.587224,0.639037,0.612036,0.824974,0.595076,2.4792,,867,168,135,239
+svm_level2_smote,SVM,Dương Anh Đức,Level 2 - Imbalanced,SMOTE,0.5,0.755855,0.529528,0.719251,0.609977,0.823803,0.594481,4.9485,,796,239,105,269
+svm_level3_tuned,SVM,Dương Anh Đức,Level 3 - Tuned + Threshold,Original (RBF) + OOF Threshold,0.25,0.763662,0.541922,0.708556,0.614137,0.830572,0.627537,1.8626,2.7533,811,224,109,265
+xgb_level1_baseline,XGBoost,Nguyễn Văn Ninh,Level 1 - Baseline,Original,0.5,0.779986,0.600629,0.510695,0.552023,0.822661,0.621008,0.1185,,908,127,183,191
+xgb_level2_scale_pos_weight,XGBoost,Nguyễn Văn Ninh,Level 2 - Imbalanced,scale_pos_weight,0.5,0.758694,0.535714,0.681818,0.6,0.819669,0.61175,0.063,,814,221,119,255
+xgb_level2_smote,XGBoost,Nguyễn Văn Ninh,Level 2 - Imbalanced,SMOTE,0.5,0.785664,0.595238,0.601604,0.598404,0.820945,0.604757,0.1545,,882,153,149,225
+xgb_level3_tuned,XGBoost,Nguyễn Văn Ninh,Level 3 - Tuned + Threshold,Original + OOF Threshold,0.365,0.784244,0.577093,0.700535,0.63285,0.84647,0.664557,0.0516,2.3762,843,192,112,262

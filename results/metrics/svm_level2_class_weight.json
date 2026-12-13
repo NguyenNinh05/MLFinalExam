@@ -1,0 +1,30 @@
+{
+  "exp_id": "svm_level2_class_weight",
+  "model_name": "SVM",
+  "author": "Dương Anh Đức",
+  "stage": "Level 2 - Imbalanced",
+  "strategy": "class_weight=balanced",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 2.4792,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.784954,
+    "precision": 0.587224,
+    "recall": 0.639037,
+    "f1": 0.612036,
+    "roc_auc": 0.824974,
+    "pr_auc": 0.595076
+  },
+  "confusion_matrix": {
+    "tn": 867,
+    "fp": 168,
+    "fn": 135,
+    "tp": 239
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/duc_svm/svm_level2_class_weight_cm.png",
+    "roc_pr_curves": "results/figures/duc_svm/svm_level2_class_weight_roc_pr.png"
+  }
+}

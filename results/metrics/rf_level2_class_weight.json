@@ -1,0 +1,30 @@
+{
+  "exp_id": "rf_level2_class_weight",
+  "model_name": "Random Forest",
+  "author": "Đinh Tuấn Thành",
+  "stage": "Level 2 - Imbalanced",
+  "strategy": "class_weight=balanced",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 0.1236,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.788502,
+    "precision": 0.625,
+    "recall": 0.508021,
+    "f1": 0.560472,
+    "roc_auc": 0.825098,
+    "pr_auc": 0.61657
+  },
+  "confusion_matrix": {
+    "tn": 921,
+    "fp": 114,
+    "fn": 184,
+    "tp": 190
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/thanh_rf/rf_level2_class_weight_cm.png",
+    "roc_pr_curves": "results/figures/thanh_rf/rf_level2_class_weight_roc_pr.png"
+  }
+}

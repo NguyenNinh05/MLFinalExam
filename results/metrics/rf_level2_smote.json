@@ -1,0 +1,30 @@
+{
+  "exp_id": "rf_level2_smote",
+  "model_name": "Random Forest",
+  "author": "Đinh Tuấn Thành",
+  "stage": "Level 2 - Imbalanced",
+  "strategy": "SMOTE",
+  "threshold": 0.5,
+  "used_predict_proba": true,
+  "train_time_sec": 0.1984,
+  "tuning_time_sec": null,
+  "metrics": {
+    "accuracy": 0.780696,
+    "precision": 0.587601,
+    "recall": 0.582888,
+    "f1": 0.585235,
+    "roc_auc": 0.82458,
+    "pr_auc": 0.59768
+  },
+  "confusion_matrix": {
+    "tn": 882,
+    "fp": 153,
+    "fn": 156,
+    "tp": 218
+  },
+  "best_params": null,
+  "figures": {
+    "confusion_matrix": "results/figures/thanh_rf/rf_level2_smote_cm.png",
+    "roc_pr_curves": "results/figures/thanh_rf/rf_level2_smote_roc_pr.png"
+  }
+}

@@ -1,0 +1,24 @@
+Feature,R2,VIF
+MonthlyCharges,0.99884,861.91
+InternetService_Fiber optic,0.993234,147.79
+InternetService_No,0.990299,103.09
+PhoneService_Yes,0.971672,35.3
+StreamingTV_Yes,0.958392,24.03
+StreamingMovies_Yes,0.958358,24.01
+TotalCharges,0.909051,11.0
+tenure,0.869131,7.64
+MultipleLines_Yes,0.862091,7.25
+DeviceProtection_Yes,0.855952,6.94
+OnlineBackup_Yes,0.851759,6.75
+TechSupport_Yes,0.846557,6.52
+OnlineSecurity_Yes,0.843199,6.38
+Contract_Two year,0.621873,2.64
+PaymentMethod_Electronic check,0.493632,1.97
+PaymentMethod_Mailed check,0.462657,1.86
+Contract_One year,0.386593,1.63
+PaymentMethod_Credit card (automatic),0.356857,1.55
+Partner_Yes,0.309901,1.45
+Dependents_Yes,0.272099,1.37
+PaperlessBilling_Yes,0.173511,1.21
+SeniorCitizen_Yes,0.132616,1.15
+gender_Male,0.003932,1.0
