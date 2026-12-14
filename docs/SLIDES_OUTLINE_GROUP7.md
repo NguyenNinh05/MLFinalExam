@@ -32,7 +32,7 @@
   - Contract: Month-to-month (**42.71%**) vs. One year (**11.27%**) vs. Two year (**2.83%**).
   - Internet: Fiber optic (**41.89%**) vs. DSL (**18.96%**).
   - Payment: Electronic check (**45.29%**) vs. Auto-pay (**15.24%–16.71%**).
-  - Add-ons: No OnlineSecurity (**41.77%**) & No TechSupport (**41.64%**).
+  - Add-ons (among internet subscribers): `OnlineSecurity == 'No'` (**41.77%** vs. **14.61%** with it) & `TechSupport == 'No'` (**41.64%** vs. **15.17%** with it); separate `'No internet service'` group (**7.40%**).
 - **Visual:** `results/figures/eda/churn_by_categorical.png`
 - **Speaker Notes:** Walk through the stark 15× gap between month-to-month and two-year contracts.
 
@@ -65,8 +65,8 @@
 - **Presenter:** Phạm Lê An
 - **Content:**
   - Baseline Accuracy **0.8041**; Tuned ($\tau=0.330$): **F1 = 0.6149**, **ROC-AUC = 0.8421**, single-fit **0.0329s**.
-  - Full-rank `drop='first'` with `solver='lbfgs'` (unpenalized intercept matching Section 2.5) yields clear $L_2$-regularized Odds Ratios: `Fiber optic` ($\text{OR}=6.68$ vs. `DSL`), `Electronic check` ($\text{OR}=1.47$, $\beta=+0.38$ vs. `Bank transfer`), `tenure` ($\text{OR}=0.28$), `Two year` ($\text{OR}=0.26$ vs. `Month-to-month`).
-  - **VIF Audit:** `MonthlyCharges` ($\text{VIF}=861.91$) and `TotalCharges` ($\text{VIF}=11.00$) invert conditional linear signs when service dummies are controlled.
+  - Full-rank `drop='first'` with `solver='lbfgs'` (unpenalized intercept matching Section 2.5) yields $L_2$-regularized Odds Ratios: `Electronic check` ($\text{OR}=1.47$, $\beta=+0.3842$, $\text{VIF}=1.97$ vs. `Bank transfer`), `tenure` ($\text{OR}=0.28$), `Two year` ($\text{OR}=0.26$ vs. `Month-to-month`). `Fiber optic` ($\beta=+1.8993$, $\text{OR}=6.68$ vs. `DSL`) agrees directionally with EDA/SHAP, but its OR magnitude is unstable ($\text{VIF}=147.79$): dropping `MonthlyCharges` ($\text{VIF}=861.91$) shifts `Fiber optic` to $\beta=+0.7945$ ($\text{OR}\approx 2.21$) while low-VIF predictors remain nearly unchanged.
+  - **VIF Audit:** `MonthlyCharges` ($\text{VIF}=861.91$), `InternetService_Fiber optic` ($\text{VIF}=147.79$), and `TotalCharges` ($\text{VIF}=11.00$); `MonthlyCharges` inverts conditional linear signs when service dummies are controlled.
 - **Visual:** `results/figures/an_lr/lr_odds_ratio.png`
 - **Speaker Notes:** Show clearly how resolving dummy traps and using unpenalized-intercept `lbfgs` aligns LR completely with EDA & SHAP while explaining VIF transparently.
 
@@ -78,13 +78,13 @@
 
 ### Slide 11: Support Vector Machine (Linear vs. RBF & Calibration Timing)
 - **Presenter:** Dương Anh Đức
-- **Content:** Baseline RBF Recall **0.4572** $\to$ `class_weight='balanced'` F1 **0.6120** $\to$ Tuned RBF (`C=1.0`, `gamma=0.01`, `probability=False` in GridSearch 2.91s, Platt-calibrated $\tau=0.250$): **Recall = 0.7086**, **F1 = 0.6141**, **ROC-AUC = 0.8306**. Pure margin fit = ~**0.29s** vs. 5-fold Platt scaling = **1.8666s**.
+- **Content:** Baseline RBF Recall **0.4572** $\to$ `class_weight='balanced'` F1 **0.6120** $\to$ Tuned RBF (`C=1.0`, `gamma=0.01`, `probability=False` in GridSearch 2.91s, Platt-calibrated $\tau=0.250$): **Recall = 0.7086**, **F1 = 0.6141**, **ROC-AUC = 0.8306**. Pure margin fit = **0.30s** (`0.2961s`) vs. 5-fold Platt scaling = **1.8666s**.
 - **Visual:** `results/figures/duc_svm/svm_imbalance_comparison.png` & `svm_threshold_tuning.png`
 - **Speaker Notes:** Clarify the ~6× timing difference between pure margin optimization and 5-fold Platt scaling.
 
-### Slide 12: XGBoost (Gradient Boosting Level 1–3, 1-SE Calibrated Winner)
+### Slide 12: XGBoost (Gradient Boosting Level 1–3, 1-SE Well-Calibrated Winner)
 - **Presenter:** Nguyễn Văn Ninh
-- **Content:** Level 2 SMOTE gained only +0.0005 CV PR-AUC ($< 1\,\text{SE} = 0.0100$, $\text{ddof}=1$) $\to$ unified 1-SE rule kept `Original`; Tuned (`n_estimators=100`, `max_depth=4`, `lr=0.05`, `subsample=0.9`, `colsample_bytree=0.7`, `min_child_weight=3`, $\tau=0.365$) achieved **#1 overall**: **F1 = 0.6329**, **ROC-AUC = 0.8465**, **PR-AUC = 0.6646**, **Brier = 0.1353**, Fit = **0.0544s**.
+- **Content:** Level 2 SMOTE gained only +0.0005 CV PR-AUC ($< 1\,\text{SE} = 0.0100$, $\text{ddof}=1$) $\to$ unified 1-SE rule kept `Original`; Tuned directly via `XGBClassifier` on `Original` without `CalibratedClassifierCV` (`n_estimators=100`, `max_depth=4`, `lr=0.05`, `subsample=0.9`, `colsample_bytree=0.7`, `min_child_weight=3`, tuning = **2.48s**, $\tau=0.365$) achieved **#1 overall**: **F1 = 0.6329**, **ROC-AUC = 0.8465**, **PR-AUC = 0.6646**, **Brier = 0.1353**, **ECE (10-bin) = 0.0148**, Fit = **0.0540s**.
 - **Visual:** `results/figures/ninh_xgb_shap/xgb_level3_tuned_cm.png`
 - **Speaker Notes:** Emphasize how dropping noisy SMOTE improved F1, AUC, PR-AUC, probability calibration (`mean_p=0.2664`), and training speed simultaneously.
 
@@ -93,13 +93,14 @@
 - **Content:**
   - XGBoost (**0.6329 F1 / 0.8465 ROC [0.824, 0.867] / 0.6646 PR**) & RF (**0.6260 F1 / 0.8448 ROC [0.822, 0.866]**) lead without statistically significant gap ($p = 0.3768$ ROC, $p = 0.1699$ PR).
   - With Phipson–Smyth finite-sample correction, XGBoost significantly beats SVM ($p = 0.0010$) and beats LR on PR-AUC ($p = 0.0060$).
+  - **Equal contact budget:** contacting the top 20% of customers recovers ~50% of churners (lift ~2.5×) for *all four* models (49.5%–49.7%); all four miss the same **83/374 churners (22.2%)** (`extra_analysis.json`).
   - Reliability Diagram confirms tight low-risk calibration for XGBoost (`[0, 0.1)` predicted `0.0377` vs. true `0.0366`, ECE `0.0148`) vs. SVM Platt (`0.0701` vs. `0.0288`, ECE `0.0482`).
 - **Visual:** `results/figures/comparison/model_metrics_comparison.png`, `roc_overlay.png`, `pr_overlay.png`, `calibration_curve.png`
 - **Speaker Notes:** Present an objective, statistically grounded comparison backed by Bootstrap CIs and Reliability Diagrams.
 
 ### Slide 14: Global SHAP Explainability & Cross-Check with Odds Ratios
 - **Presenter:** Nguyễn Văn Ninh
-- **Content:** Calibrated baseline $E[f(X)] = -1.0411$ (26.09% prior); Top SHAP drivers (`Contract_Month-to-month` 0.5901, `tenure` 0.3648, `Fiber optic` 0.2515, `MonthlyCharges` 0.2484, `Two year` 0.2137, `Electronic check` 0.1852) match full-rank `lbfgs` Odds Ratios directionally once VIF on billing covariates is accounted for.
+- **Content:** Well-calibrated baseline $E[f(X)] = -1.0411$ (26.09% prior; direct `XGBClassifier` on `Original`, $\text{ECE}=0.0148$); Top SHAP drivers (`Contract_Month-to-month` 0.5901, `tenure` 0.3648, `Fiber optic` 0.2515, `MonthlyCharges` 0.2484, `Two year` 0.2137, `Electronic check` 0.1852) match full-rank `lbfgs` Odds Ratios directionally once VIF on billing covariates is accounted for.
 - **Visual:** `results/figures/ninh_xgb_shap/shap_summary_beeswarm.png` & `shap_bar_importance.png`
 - **Speaker Notes:** Explain why tree SHAP captures marginal pricing risk directly while linear regression suffers VIF distortion on `MonthlyCharges`.
 
@@ -114,17 +115,18 @@
 - **Content:**
   - With $c = \$20$ and $\text{LTV} = \$500$, break-even $p^* = c/(r \cdot \text{LTV})$ equals **0.133** (@30%) and **0.080** (@50%).
   - F1 cutoffs ($\tau \in [0.25, 0.365]$) under-target at 50% save rate (\$56,240–\$57,230) compared to Target-All (\$65,320).
-  - **Cost-Optimal OOF XGBoost** ($\tau^* = 0.150$ @30%, $\tau^* = 0.055$ @50%) achieves **\$35,530** (@30%, **+\$7,610** vs. Target-All) and **\$71,030** (@50%, **+\$5,710** vs. Target-All & **+\$14,610** vs. F1-XGB)!
+  - **Cost-Optimal OOF XGBoost** ($\tau^* = 0.150$ @30%, $\tau^* = 0.055$ @50%) achieves **\$35,530** (@30%, **+\$7,610** vs. Target-All) and **\$71,030** (@50%, **+\$5,710** vs. Target-All & **+\$14,610** vs. F1-XGB).
+  - Caveat: $\tau^* = 0.055$ flags **every** Month-to-month customer, so the gain comes mainly from contacting that whole segment (+61% of One-year customers).
 - **Speaker Notes:** Turn the Target-All break-even insight into our strongest business highlight.
 
 ### Slide 17: Actionable Retention Strategy, Limitations & Future Work
 - **Presenter:** Phạm Lê An
-- **Content:** 5 targeted initiatives (90-day onboarding migration, Fiber QoS audit, free 3-mo Security/Support trial, Auto-pay bill credits, Cost-aware CRM SHAP scoring) + transparent Limitations (no timestamps, 22 duplicate profiles, VIF on billing, stylized uniform LTV) & Future Work (uplift modeling, CatBoost/LightGBM).
+- **Content:** 5 targeted initiatives (90-day onboarding migration, early-tenure/unbundled Fiber $\le\$80$/mo [56.52% churn vs. 37.57% $>\$80$] QoS & add-on audit, free 3-mo Security/Support trial, Auto-pay bill credits, Cost-aware CRM SHAP scoring) + transparent Limitations (no timestamps, 22 duplicate profiles, VIF on billing/Fiber, stylized uniform LTV, 83 churners missed by all four models, long-contract churners nearly invisible at $\tau = 0.365$, post-hoc analyses are retrospective) & Future Work (uplift modeling, CatBoost/LightGBM).
 - **Speaker Notes:** Conclude clearly and invite questions from the defense committee.
 
 ---
 
-## Appendix: Defense Q&A Preparation (12 Questions)
+## Appendix: Defense Q&A Preparation (13 Questions)
 
 1. **Why not evaluate models using Accuracy?** *(Dương Anh Đức)*  
    With 73.46% non-churners, a majority dummy classifier scores 73.46% Accuracy with 0.00 Recall. Telecom churn has asymmetric costs (\$500 LTV vs. \$20 offer), making Recall, F1, ROC-AUC, and PR-AUC essential.
@@ -144,9 +146,11 @@
    Integer `cv=5` uses `shuffle=False` in scikit-learn, causing fold mismatch against our `StratifiedKFold(5, shuffle=True, random_state=42)` search splitter.
 9. **Are the performance differences between XGBoost, Random Forest, and Logistic Regression statistically significant?** *(Nguyễn Văn Ninh)*  
    Across 2,000 paired Bootstrap resamples on Test with Phipson–Smyth correction, XGBoost significantly outperforms SVM ($p = 0.0010$) and beats Logistic Regression on PR-AUC ($p = 0.0060$), whereas XGBoost vs. Random Forest differences ($p = 0.3768$ ROC-AUC, $p = 0.1699$ PR-AUC, $p = 0.4348$ F1) are statistically tied.
-10. **Why did SVM Level 3 fit take 1.87s when pure SVM takes ~0.29s?** *(Dương Anh Đức)*  
-    `SVC(probability=True)` internally runs 5-fold Platt scaling plus a full refit (6 fits). Benchmarking `probability=False` on the identical config takes ~`0.29s` ($\sim 6\times$ faster).
+10. **Why did SVM Level 3 fit take 1.87s when pure SVM takes 0.30s?** *(Dương Anh Đức)*  
+    `SVC(probability=True)` internally runs 5-fold Platt scaling plus a full refit (6 fits). Benchmarking `probability=False` on the identical config takes `0.30s` (`0.2961s`, $\sim 6\times$ faster).
 11. **Why retain the 22 post-ID duplicate rows found in data auditing?** *(Đinh Tuấn Thành)*  
     All 7,043 rows have unique `customerID` values; duplicates represent independent first-month customers subscribing to identical starter bundles. Keeping them preserves real class priors while documenting the 7 overlapping Train–Test profiles under Limitations.
 12. **How do you read positive vs. negative SHAP bars in the two Waterfall case studies?** *(Nguyễn Văn Ninh)*  
-    SHAP bars shift predicted log-odds relative to the calibrated baseline $E[f(X)] = -1.0411$ ($26.09\%$ prior). Customer #1 is pushed to $0.885$ by red risk drivers (`tenure = 1`, `Month-to-month`), while Customer #2 is pulled down to $0.066$ by blue protection drivers (`Contract_Month-to-month = 0`, `Two year`, `tenure = 52`) despite having Fiber optic.
+    SHAP bars shift predicted log-odds relative to the well-calibrated baseline $E[f(X)] = -1.0411$ ($26.09\%$ prior). Customer #1 is pushed to $0.885$ by red risk drivers (`tenure = 1`, `Month-to-month`), while Customer #2 is pulled down to $0.066$ by blue protection drivers (`Contract_Month-to-month = 0`, `Two year`, `tenure = 52`) despite having Fiber optic.
+13. **Does the model treat customer groups differently, and what does it miss?** *(Nguyễn Văn Ninh)*  
+    At $\tau = 0.365$, XGBoost flags 58.6% of senior citizens vs. 27.3% of others (their churn rate is 44.1% vs. 23.3%), with no material gender gap. It catches only 1 of 45 churners on One- or Two-year contracts, and all four models miss the same 83 churners, so a better algorithm alone will not recover them; new signals such as usage or support history would be needed.

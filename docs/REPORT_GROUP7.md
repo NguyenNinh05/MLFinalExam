@@ -36,7 +36,7 @@ Key data-quality findings audited in `notebooks/01_EDA_and_RandomForest_Thanh.ip
 - **Contract:** `Month-to-month` churns at **42.71%** vs. `One year` (**11.27%**) and `Two year` (**2.83%**).
 - **Internet Service:** `Fiber optic` churns at **41.89%** vs. `DSL` (**18.96%**) and `No` (**7.40%**).
 - **Payment Method:** `Electronic check` churns at **45.29%** vs. `Mailed check` (**19.11%**), `Bank transfer (automatic)` (**16.71%**), and `Credit card (automatic)` (**15.24%**).
-- **Security & Support:** Customers lacking `OnlineSecurity` churn at **41.77%** (vs. **14.61%** with it); customers lacking `TechSupport` churn at **41.64%** (vs. **15.17%** with it). `PaperlessBilling == Yes` churns at **33.57%** vs. **16.33%**.
+- **Security & Support:** Among internet subscribers, `OnlineSecurity == 'No'` churns at **41.77%** (vs. **14.61%** with it) and `TechSupport == 'No'` churns at **41.64%** (vs. **15.17%** with it), while the separate `'No internet service'` group churns at **7.40%**. `PaperlessBilling == Yes` churns at **33.57%** vs. **16.33%**.
 
 | Feature | Non-Churn Mean (Median) | Churn Mean (Median) | Pearson $r$ with Churn |
 | :--- | :---: | :---: | :---: |
@@ -88,12 +88,12 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 | **SVM** | L2 - Imbalanced | `class_weight=balanced` | 0.50 | 0.7850 | 0.5872 | 0.6390 | 0.6120 | 0.8250 | 0.5951 | 2.4603 |
 | **SVM** | L2 - Imbalanced | SMOTE | 0.50 | 0.7559 | 0.5295 | 0.7193 | 0.6100 | 0.8238 | 0.5945 | 4.7302 |
 | **SVM** | L3 - Tuned | Original (RBF) + OOF Thr.\* | 0.25 | 0.7637 | 0.5419 | 0.7086 | 0.6141 | 0.8306 | 0.6275 | 1.8666 |
-| **XGBoost** | L1 - Baseline | Original | 0.50 | 0.7800 | 0.6006 | 0.5107 | 0.5520 | 0.8227 | 0.6210 | 0.1144 |
-| **XGBoost** | L2 - Imbalanced | `scale_pos_weight` | 0.50 | 0.7587 | 0.5357 | 0.6818 | 0.6000 | 0.8197 | 0.6118 | 0.0677 |
-| **XGBoost** | L2 - Imbalanced | SMOTE | 0.50 | 0.7857 | 0.5952 | 0.6016 | 0.5984 | 0.8209 | 0.6048 | 0.1354 |
-| **XGBoost** | L3 - Tuned | Original + OOF Thr. | 0.365 | 0.7842 | 0.5771 | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0544 |
+| **XGBoost** | L1 - Baseline | Original | 0.50 | 0.7800 | 0.6006 | 0.5107 | 0.5520 | 0.8227 | 0.6210 | 0.1125 |
+| **XGBoost** | L2 - Imbalanced | `scale_pos_weight` | 0.50 | 0.7587 | 0.5357 | 0.6818 | 0.6000 | 0.8197 | 0.6118 | 0.0740 |
+| **XGBoost** | L2 - Imbalanced | SMOTE | 0.50 | 0.7857 | 0.5952 | 0.6016 | 0.5984 | 0.8209 | 0.6048 | 0.1405 |
+| **XGBoost** | L3 - Tuned | Original + OOF Thr. | 0.365 | 0.7842 | 0.5771 | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0540 |
 
-\* *SVM Fit (1.8666s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in ~`0.29s`.*
+\* *SVM Fit (1.8666s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in `0.30s` (`0.2961s`).*
 
 ### 3.2. CV Stability, Calibration, and 2,000-Resample Bootstrap 95% CIs (`statistical_tests.json`)
 
@@ -112,6 +112,43 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 
 ![Calibration Curve](../results/figures/comparison/calibration_curve.png)
 
+### 3.3. Post-hoc Diagnostics on the Frozen Level 3 Models (`src/extra_analysis.py` → `extra_analysis.json`)
+These analyses were added after the Level 3 test results were known (retrospective). They read the saved `.joblib` pipelines and logged OOF thresholds only; no model, hyperparameter, or threshold was refitted or changed.
+
+**(a) Equal contact budget — Recall / Lift at the top-k% of Test customers** (ranked by predicted churn probability; lift = precision ÷ 26.54% prevalence):
+
+| Level 3 Model | Top 5% (71) | Top 10% (141) | Top 20% (282) | Top 30% (423) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | 14.7% / 2.92× | 27.8% / 2.78× | 49.7% / 2.48× | 65.0% / 2.16× |
+| **Random Forest** | 15.5% / 3.08× | 28.3% / 2.83× | 49.7% / 2.48× | 65.5% / 2.18× |
+| **SVM (RBF)** | 15.2% / 3.02× | 27.5% / 2.75× | 49.5% / 2.47× | 65.0% / 2.16× |
+| **XGBoost** | 15.2% / 3.02× | 28.9% / 2.89× | 49.7% / 2.48× | 66.8% / 2.23× |
+
+At every budget the four models are within about 2 percentage points of recall; contacting the top 20% recovers roughly half of all churners (~2.5× random) whichever model is used.
+
+**(b) Do the models miss the same customers?** Number of Level 3 models flagging each Test customer at its own OOF F1 threshold:
+
+| True label | 0 models | 1 | 2 | 3 | 4 models |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Non-churners (n = 1,035) | 776 | 29 | 34 | 32 | 164 |
+| Churners (n = 374) | 83 | 15 | 21 | 19 | 236 |
+
+All four models miss the same **83 of 374 churners (22.2%)**, and only 55 churners receive one to three flags, so switching or voting across algorithms changes few outcomes (shared errors on this Test set, not an ensemble estimate).
+
+**(c) Subgroup audit of XGBoost** at the F1 threshold (τ = 0.365) and the cost-optimal threshold (τ = 0.055):
+
+| Group | n | Churners | Flagged @0.365 | Recall @0.365 | FPR @0.365 | Flagged @0.055 | Recall @0.055 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Senior: No | 1187 | 276 | 27.3% | 65.6% | 15.7% | 68.7% | 97.1% |
+| Senior: Yes | 222 | 98 | 58.6% | 82.7% | 39.5% | 87.8% | 99.0% |
+| Gender: Female | 687 | 193 | 32.0% | 68.9% | 17.6% | 72.9% | 97.9% |
+| Gender: Male | 722 | 181 | 32.4% | 71.3% | 19.4% | 70.6% | 97.2% |
+| Contract: Month-to-month | 773 | 329 | 58.3% | 79.3% | 42.8% | 100.0% | 100.0% |
+| Contract: One year | 300 | 36 | 1.0% | 2.8% | 0.8% | 61.3% | 83.3% |
+| Contract: Two year | 336 | 9 | 0.0% | 0.0% | 0.0% | 16.1% | 66.7% |
+
+Senior citizens are flagged at more than twice the rate of others (58.6% vs. 27.3%), following their higher churn rate (44.1% vs. 23.3%) but with more unnecessary offers; gender shows no material difference. At τ = 0.365 XGBoost catches only 1 of 36 One-year churners and none of the 9 Two-year churners. The cost-optimal τ = 0.055 flags **every** Month-to-month customer, so its profit gain comes mostly from contacting that whole segment plus ~61% of One-year customers. These are descriptive counts on small groups and do not establish unfair treatment.
+
 ---
 
 ## Chapter 4: Explainability, Business Impact, and Retention Strategy
@@ -123,8 +160,8 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 
 ![Logistic Regression Full-Rank Odds Ratios](../results/figures/an_lr/lr_odds_ratio.png)
 
-- **Top Global SHAP Drivers (Calibrated XGBoost, $E[f(X)] = -1.0411$, prior $26.09\%$):** `Contract_Month-to-month` (0.5901), `tenure` (0.3648), `InternetService_Fiber optic` (0.2515), `MonthlyCharges` (0.2484), `Contract_Two year` (0.2137), `PaymentMethod_Electronic check` (0.1852), `TotalCharges` (0.1377), `PaperlessBilling_Yes` (0.1240), `OnlineSecurity_Yes` (0.1090), `StreamingMovies_Yes` (0.0952).
-- **Full-Rank $L_2$ Odds Ratios (`drop='first'`, `solver='lbfgs'`, `lr_odds_ratio.csv`):** Leaving $\beta_0$ unpenalized with explicit baselines (`Month-to-month`, `DSL`, `Bank transfer`) puts `InternetService_Fiber optic` at $\text{OR} = 6.68$ ($\beta = +1.8993$) and `PaymentMethod_Electronic check` at $\text{OR} = 1.47$ ($\beta = +0.3842$, $\text{VIF} = 1.97$), matching EDA (`45.29%`) and SHAP. Meanwhile, `MonthlyCharges` ($\text{VIF} = 861.91$) and `TotalCharges` ($\text{VIF} = 11.00$) exhibit severe collinearity with active service dummies, inverting conditional linear signs (`MonthlyCharges` $\text{OR} = 0.26$).
+- **Top Global SHAP Drivers (Well-calibrated XGBoost — trained directly via `XGBClassifier` on Original without `CalibratedClassifierCV`, ECE (10-bin) = `0.0148`, $E[f(X)] = -1.0411$, prior $26.09\%$):** `Contract_Month-to-month` (0.5901), `tenure` (0.3648), `InternetService_Fiber optic` (0.2515), `MonthlyCharges` (0.2484), `Contract_Two year` (0.2137), `PaymentMethod_Electronic check` (0.1852), `TotalCharges` (0.1377), `PaperlessBilling_Yes` (0.1240), `OnlineSecurity_Yes` (0.1090), `StreamingMovies_Yes` (0.0952).
+- **Full-Rank $L_2$ Odds Ratios (`drop='first'`, `solver='lbfgs'`, `lr_odds_ratio.csv`):** Leaving $\beta_0$ unpenalized with explicit baselines (`Month-to-month`, `DSL`, `Bank transfer`) puts `PaymentMethod_Electronic check` at $\text{OR} = 1.47$ ($\beta = +0.3842$, $\text{VIF} = 1.97$), matching EDA (`45.29%`) and SHAP. For `InternetService_Fiber optic`, the positive direction ($\beta = +1.8993$, $\text{OR} = 6.68$) is consistent with EDA and SHAP, but the OR magnitude is **unstable due to collinearity** ($\text{VIF} = 147.79$ in `lr_vif.csv`, driven by `MonthlyCharges` $\text{VIF} = 861.91$). Refitting the same full-rank `lbfgs` ($C=5.0$) LR without `MonthlyCharges` reduces `Fiber optic` to $\beta = +0.7945$ ($\text{OR} \approx 2.21$), while low-VIF terms (`Electronic check` $\text{OR} = 1.47$, `Contract_Two year`, `tenure`) stay nearly unchanged. Meanwhile, `MonthlyCharges` ($\text{VIF} = 861.91$) and `TotalCharges` ($\text{VIF} = 11.00$) exhibit severe collinearity with active service dummies, inverting conditional linear signs (`MonthlyCharges` $\text{OR} = 0.26$).
 
 ### 4.2. Local SHAP Waterfall Explanations (Unscaled Units)
 ![Local SHAP Customer 1](../results/figures/ninh_xgb_shap/shap_waterfall_customer1.png)
@@ -132,7 +169,7 @@ All Level 3 hyperparameter searches locked `scoring='average_precision'` over 5-
 ![Local SHAP Customer 2](../results/figures/ninh_xgb_shap/shap_waterfall_customer2.png)
 
 - **Customer #1 — High-Risk Churner (Test Index 1090, $P(\text{Churn}) = 0.8846$):** `tenure = 1 month` ($+0.7522$), `Contract_Month-to-month = 1` ($+0.5906$), `TotalCharges = \$95.10` ($+0.2897$), `Fiber optic = 1` ($+0.2826$), `MonthlyCharges = \$95.10` ($+0.2712$), `Electronic check = 1` ($+0.1833$).
-- **Customer #2 — Mixed-Signal Protected Non-Churner (Test Index 1316, $P(\text{Churn}) = 0.0657$):** Fiber optic ($+0.2150$) and StreamingMovies ($+0.1257$) push risk up, but not being Month-to-month ($-0.8648$), `Contract_Two year = 1` ($-0.6563$), `tenure = 52 months` ($-0.2778$), and automatic credit-card billing ($-0.1523$) anchor retention strongly.
+- **Customer #2 — Mixed-Signal Protected Non-Churner (Test Index 1316, $P(\text{Churn}) = 0.0657$):** Fiber optic ($+0.2150$), StreamingMovies ($+0.1257$), and missing `OnlineSecurity` (`OnlineSecurity_Yes = 0`, $+0.0916$ in "other features") push risk up, but not being Month-to-month ($-0.8648$), `Contract_Two year = 1` ($-0.6563$), `tenure = 52 months` ($-0.2778$), and not paying by Electronic check (`PaymentMethod_Electronic check = 0`, $-0.1523$) anchor retention strongly.
 
 ### 4.3. Comprehensive Cost–Benefit Analysis (Test Set, $n = 1{,}409$)
 Assuming **\$20** offer cost and **\$500** 12-month retained LTV (break-even $p^* = 0.1333$ at 30% save, $0.0800$ at 50% save):
@@ -148,9 +185,19 @@ Assuming **\$20** offer cost and **\$500** 12-month retained LTV (break-even $p^
 | **XGBoost Cost-Opt (30% OOF)** | 0.150 | 339 | 427 | 15,320 | **35,530** | 69,430 | 154,180 | 453.2% |
 | **XGBoost Cost-Opt (50% OOF)** | 0.055 | 365 | 646 | 20,220 | 34,530 | **71,030** | **162,280** | 351.3% |
 
+Note: τ = 0.055 flags every Month-to-month Test customer (Section 3.3c), so the cost-optimal policy in practice contacts the whole Month-to-month segment plus about 61% of One-year customers.
+
 ### 4.4. Actionable Recommendations & Limitations
 1. **90-Day Early Onboarding & Contract Migration:** Convert high-risk Month-to-month subscribers ($\text{tenure} \le 6$) via 12-month discounted bundles.
-2. **Fiber Optic QoS & Pricing Review:** Audit Fiber optic accounts above \$80/month where churn hits 41.89% ($\text{OR} = 6.68$ vs. DSL).
+2. **Fiber Optic Early-Tenure QoS & Unbundled Tier Intervention:** Across all Fiber optic accounts ($n = 3{,}096$), churn is 41.89%, but risk concentrates in base unbundled Fiber ($\le \$80$/month, $n = 706$: **56.52%** churn, median tenure 7 months, 96% Month-to-month) rather than higher-bill Fiber tiers ($>\$80$/month, $n = 2{,}390$: 37.57% churn; $>\$100$/month, $n = 902$: 28.05% churn, median tenure 59 months). Target early-tenure, Month-to-month subscribers on base Fiber tiers without add-ons ($\$67.75\text{--}\$80$/month) for QoS checks and add-on bundling.
 3. **Complimentary Security/TechSupport Trials:** Offer 3-month free `OnlineSecurity` + `TechSupport` add-ons to lift switching costs.
 4. **Auto-Pay Incentives:** Provide a \$2–\$5/month bill credit to shift `Electronic check` payers (45.29% churn, $\text{OR} = 1.47$) to automated billing.
 5. **Cost-Aware CRM Scoring with SHAP Reason Codes:** Deploy `xgb_best.joblib` with profit-calibrated thresholds ($\tau^* \in [0.055, 0.150]$) and top-3 SHAP Waterfall drivers.
+
+**Limitations:**
+1. No calendar timestamps, so validation uses a random stratified split rather than an out-of-time split.
+2. 22 post-ID duplicate starter profiles are retained (7 exact Train–Test matches).
+3. Severe collinearity (`MonthlyCharges` VIF = 861.91, `Fiber optic` VIF = 147.79) limits linear Odds Ratio magnitudes.
+4. Offer cost, LTV, and save rates are stylized constants; uplift modeling would be needed for real campaigns.
+5. **Shared blind spots:** all four models miss the same 83 of 374 Test churners, and at τ = 0.365 XGBoost catches only 1 of 45 churners on One- or Two-year contracts; changing the algorithm does not recover them.
+6. **Retrospective analyses:** the post-hoc diagnostics, cost-optimal threshold comparison, and collinearity sensitivity refit were run after Test results were known; none changed a model or threshold, but independent validation on later customers is still needed.

@@ -82,7 +82,7 @@ Figure~\ref{fig:eda_categorical} highlights dramatic disparities in churn rates 
     \item \textbf{Contract duration:} Subscribers on \textbf{Month-to-month} contracts churn at \textbf{42.71\%}, nearly four times higher than \textbf{One year} contracts (\textbf{11.27\%}) and fifteen times higher than \textbf{Two year} contracts (\textbf{2.83\%}).
     \item \textbf{Internet service type:} \textbf{Fiber optic} subscribers exhibit a \textbf{41.89\%} churn rate, more than double that of \textbf{DSL} (\textbf{18.96\%}) and five times that of customers with \textbf{No} internet service (\textbf{7.40\%}).
     \item \textbf{Payment method:} Customers paying via \textbf{Electronic check} churn at \textbf{45.29\%}, whereas automated payment channels (\textbf{Bank transfer}: 16.71\%, \textbf{Credit card}: 15.24\%) and \textbf{Mailed check} (19.11\%) maintain substantially lower churn.
-    \item \textbf{Protective add-ons \& billing:} Customers lacking \textbf{OnlineSecurity} churn at \textbf{41.77\%} vs.\ \textbf{14.61\%} for subscribers with security enabled; similarly, those lacking \textbf{TechSupport} churn at \textbf{41.64\%} vs.\ \textbf{15.17\%} with support. \textbf{PaperlessBilling} users churn at \textbf{33.57\%} compared to \textbf{16.33\%} for paper-billed accounts.
+    \item \textbf{Protective add-ons \& billing:} Among internet subscribers, customers with \texttt{OnlineSecurity == 'No'} churn at \textbf{41.77\%} vs.\ \textbf{14.61\%} for subscribers with security enabled (while the \texttt{'No internet service'} group is tracked separately at \textbf{7.40\%}); similarly, internet subscribers with \texttt{TechSupport == 'No'} churn at \textbf{41.64\%} vs.\ \textbf{15.17\%} with support. \textbf{PaperlessBilling} users churn at \textbf{33.57\%} compared to \textbf{16.33\%} for paper-billed accounts.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -98,6 +98,7 @@ Figure~\ref{fig:eda_numeric} and Table~\ref{tab:eda_numeric} compare the numeric
 \centering
 \caption{Numeric Feature Statistics Stratified by Churn Status ($n = 7{,}043$)}
 \label{tab:eda_numeric}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{|l|r|r|r|r|r|r|r|}
 \hline
 \textbf{Feature} & \multicolumn{3}{c|}{\textbf{Non-Churn ($n = 5{,}174$)}} & \multicolumn{3}{c|}{\textbf{Churn ($n = 1{,}869$)}} & \textbf{Corr.\ with} \\

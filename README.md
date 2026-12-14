@@ -1,6 +1,6 @@
 # Customer Churn Prediction in Telecommunications (Group 7)
 
-End-to-end, reproducible, zero-data-leakage machine learning pipeline, statistical diagnostics, calibrated SHAP explainability, and PTIT-styled LaTeX academic report on the **IBM Telco Customer Churn** dataset (7,043 records, 21 attributes, 26.54% churn).
+End-to-end, reproducible, zero-data-leakage machine learning pipeline, statistical diagnostics, well-calibrated SHAP explainability, and PTIT-styled LaTeX academic report on the **IBM Telco Customer Churn** dataset (7,043 records, 21 attributes, 26.54% churn).
 
 ---
 
@@ -19,12 +19,12 @@ End-to-end, reproducible, zero-data-leakage machine learning pipeline, statistic
 
 | Final Tuned Model (Level 3) | Strategy | Thr. | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | Fit (s) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost** | Original + OOF Thr. | 0.365 | **0.7842** | **0.5771** | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0544 |
+| **XGBoost** | Original + OOF Thr. | 0.365 | **0.7842** | **0.5771** | 0.7005 | **0.6329** | **0.8465** | **0.6646** | 0.0540 |
 | **Random Forest** | Original + OOF Thr. | 0.360 | 0.7779 | 0.5659 | 0.7005 | 0.6260 | 0.8448 | 0.6557 | 0.2220 |
 | **Logistic Regression** | Original + OOF Thr. | 0.330 | 0.7608 | 0.5369 | **0.7193** | 0.6149 | 0.8421 | 0.6312 | **0.0329** |
 | **SVM (RBF)** | Original (RBF) + OOF Thr.\* | 0.250 | 0.7637 | 0.5419 | 0.7086 | 0.6141 | 0.8306 | 0.6275 | 1.8666 |
 
-\* *SVM Fit (1.8666s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in `~0.29s`.*
+\* *SVM Fit (1.8666s) includes internal 5-fold Platt scaling (`probability=True`); pure margin `.fit(probability=False)` completes in `0.30s` (`0.2961s`).*
 
 ---
 
@@ -41,14 +41,15 @@ End-to-end, reproducible, zero-data-leakage machine learning pipeline, statistic
 │   ├── __init__.py
 │   ├── preprocess.py        # Cleaning, 80/20 split, ColumnTransformer (if_binary / first)
 │   ├── imbalance.py         # get_cv(), imblearn Pipeline, OOF F1 & Cost-Optimal thresholds
-│   └── evaluate.py          # 6 metrics, timing, plots, bootstrap/calibration diagnostics
+│   ├── evaluate.py          # 6 metrics, timing, plots, bootstrap/calibration diagnostics
+│   └── extra_analysis.py    # post-hoc: top-k recall/lift, error overlap, subgroup audit (reads saved models only)
 ├── notebooks/
 │   ├── 01_EDA_and_RandomForest_Thanh.ipynb
 │   ├── 02_Imbalanced_and_SVM_Duc.ipynb
 │   ├── 03_LogisticRegression_An.ipynb
 │   └── 04_XGBoost_Compare_SHAP_Ninh.ipynb
 ├── results/
-│   ├── metrics/             # 16 JSON logs, summary_comparison.csv, statistical_tests.json, VIF/OR, cost-benefit
+│   ├── metrics/             # 16 JSON logs, summary_comparison.csv, statistical_tests.json, extra_analysis.json, VIF/OR, cost-benefit
 │   ├── models/              # Full fitted pipelines ({lr,rf,svm,xgb}_best.joblib)
 │   └── figures/             # EDA, per-model, SHAP, and comparison PNGs
 └── docs/
@@ -74,6 +75,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 notebooks/02_Imbalanced_and_SVM_Duc.ipynb
 .\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 notebooks/03_LogisticRegression_An.ipynb
 .\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 notebooks/04_XGBoost_Compare_SHAP_Ninh.ipynb
+
+# Post-hoc diagnostics (reads saved models only; no refitting)
+.\.venv\Scripts\python.exe -m src.extra_analysis
 ```
 
 ### 2. Building the LaTeX PDF Report
